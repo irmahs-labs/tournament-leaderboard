@@ -2,7 +2,7 @@ import { Component, computed, input } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { TranslocoDirective } from "@jsverse/transloco";
 
-import { CONTACT, LEGAL_PAGES } from "../legal/legal-content";
+import { CONTACT, LEGAL_PAGES } from "../legal/legal-pages";
 import type { Organization } from "../shared/organization";
 import { fullName, SOCIAL_SITES } from "../shared/organization";
 
