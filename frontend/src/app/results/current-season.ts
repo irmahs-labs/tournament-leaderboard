@@ -1,5 +1,6 @@
 import { httpResource } from "@angular/common/http";
-import { computed, Injectable, signal } from "@angular/core";
+import { computed, inject, Injectable, signal } from "@angular/core";
+import type { ResolveFn } from "@angular/router";
 
 import type { Organization } from "../shared/organization";
 import type { Season } from "./api";
@@ -12,8 +13,21 @@ import type { Season } from "./api";
 export class CurrentSeason {
   readonly #organization = signal<Organization | null>(null);
   readonly #requested = signal<number | null>(null);
-  /** Only the slug, so that showing the same organisation again doesn't ask for its seasons. */
-  readonly #slug = computed(() => this.#organization()?.slug);
+  /** The organisation an address names, known before the organisation itself has loaded. */
+  readonly #expected = signal<string | null>(null);
+  /**
+   * Only the slug, so that showing the same organisation again doesn't ask for its seasons; taken
+   * from the address as soon as navigation starts, so the seasons load alongside the organisation.
+   */
+  readonly #slug = computed(
+    () => this.#expected() ?? this.#organization()?.slug
+  );
+  /** Whether the organisation on screen is the one the seasons are for: not while switching. */
+  readonly #current = computed(() => {
+    const slug = this.#slug();
+
+    return slug !== undefined && this.#organization()?.slug === slug;
+  });
   readonly #list = httpResource<Season[]>(() => {
     const slug = this.#slug();
 
@@ -32,6 +46,10 @@ export class CurrentSeason {
   /** Newest first, as the header's picker lists them; the API lists them oldest first. */
   readonly seasons = computed<Season[]>(() => {
     const newestFirst: Season[] = [];
+
+    if (!this.#current()) {
+      return newestFirst;
+    }
 
     for (const season of this.#list.hasValue() ? this.#list.value() : []) {
       newestFirst.unshift(season);
@@ -59,7 +77,7 @@ export class CurrentSeason {
     const org = this.#organization();
     const season = this.season();
 
-    return org && season
+    return org && season && this.#current()
       ? `/api/orgs/${encodeURIComponent(org.slug)}/seasons/${season.number}`
       : undefined;
   });
@@ -83,8 +101,27 @@ export class CurrentSeason {
     this.#organization.set(organization);
   }
 
+  /** Starts loading the seasons of the organisation an address names, before it has loaded. */
+  expect(slug: string): void {
+    this.#expected.set(slug);
+  }
+
   /** The season asked for in the address, or nothing for the most recent one. */
   pick(requested: number | null): void {
     this.#requested.set(requested);
   }
 }
+
+/**
+ * Runs beside the organisation's resolver: tells the seasons which organisation is coming, so
+ * their request starts at once instead of waiting for the organisation to load.
+ */
+export const seasonsResolver: ResolveFn<true> = (route) => {
+  const slug = route.paramMap.get("slug");
+
+  if (slug) {
+    inject(CurrentSeason).expect(slug);
+  }
+
+  return true;
+};

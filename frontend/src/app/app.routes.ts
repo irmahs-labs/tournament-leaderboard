@@ -24,6 +24,7 @@ import { MyMatchesPage } from "./my-matches/my-matches";
 import { NotFoundPage } from "./not-found/not-found";
 import { PlatformPage } from "./platform/platform";
 import { platformGuard } from "./platform/platform-guard";
+import { seasonsResolver } from "./results/current-season";
 import { LeaderboardPage } from "./results/leaderboard/leaderboard";
 import { MatchPage } from "./results/match/match";
 import { MatchesPage } from "./results/matches/matches";
@@ -74,7 +75,7 @@ export const routes: Routes = [
     ],
     component: OrgShell,
     path: "org/:slug",
-    resolve: { organization: organizationResolver },
+    resolve: { organization: organizationResolver, seasons: seasonsResolver },
     runGuardsAndResolvers: "pathParamsChange",
   },
   {
