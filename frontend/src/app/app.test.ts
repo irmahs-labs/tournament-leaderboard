@@ -140,11 +140,15 @@ describe("the app's pages", () => {
     const harness = await RouterTestingHarness.create();
     const navigation = harness.navigateByUrl("/org/nowhere");
 
+    // The seasons are asked for beside the organisation, before it has answered.
     await vi.waitFor(() => {
       http
-        .expectOne("/api/orgs/nowhere")
+        .expectOne("/api/orgs/nowhere/seasons")
         .flush(null, { status: 404, statusText: "Not Found" });
     });
+    http
+      .expectOne("/api/orgs/nowhere")
+      .flush(null, { status: 404, statusText: "Not Found" });
     await vi.waitFor(() => {
       http
         .expectOne("/api/me")
@@ -180,11 +184,15 @@ describe("the app's pages", () => {
     const harness = await RouterTestingHarness.create();
     const navigation = harness.navigateByUrl("/org/closed-bar");
 
+    // The seasons are asked for beside the organisation, before it has answered.
     await vi.waitFor(() => {
       http
-        .expectOne("/api/orgs/closed-bar")
+        .expectOne("/api/orgs/closed-bar/seasons")
         .flush(null, { status: 404, statusText: "Not Found" });
     });
+    http
+      .expectOne("/api/orgs/closed-bar")
+      .flush(null, { status: 404, statusText: "Not Found" });
     await navigation;
     harness.detectChanges();
 
