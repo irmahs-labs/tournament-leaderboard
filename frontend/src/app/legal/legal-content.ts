@@ -1,4 +1,6 @@
 import type { Language } from "../shared/language";
+import type { LegalPageId } from "./legal-pages";
+import { CONTACT } from "./legal-pages";
 
 /**
  * The legal pages, in English and French: the legal notice (LCEN article 1-1), the privacy policy
@@ -6,14 +8,6 @@ import type { Language } from "../shared/language";
  * Informatique et Libertés) and the terms of use. Prose, so it lives here rather than in the
  * translation files. Update `UPDATED` and the text together when what the site does changes.
  */
-export type LegalPageId = "legal" | "privacy" | "cookies" | "terms";
-
-export const LEGAL_PAGES: readonly LegalPageId[] = [
-  "legal",
-  "privacy",
-  "cookies",
-  "terms",
-];
 
 export interface LegalLink {
   readonly text: string;
@@ -39,8 +33,6 @@ export interface LegalDocument {
   readonly intro: string;
   readonly sections: readonly LegalSection[];
 }
-
-export const CONTACT = "tournament-leaderboard@irmahs.dev";
 
 const MAIL = `mailto:${CONTACT}`;
 const CNIL_COMPLAINT = "https://www.cnil.fr/fr/adresser-une-plainte";

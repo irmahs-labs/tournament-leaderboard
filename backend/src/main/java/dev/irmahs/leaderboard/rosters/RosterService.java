@@ -92,6 +92,7 @@ public class RosterService {
         Map<Integer, Match> byNumber = matches.findBySeasonOrderByMatchNumber(season).stream()
                 .collect(Collectors.toMap(Match::getMatchNumber, Function.identity()));
         Map<Integer, List<Attendance>> answers = byMatch(byNumber.values());
+        Set<Integer> played = playedAmong(byNumber.values());
         List<ScheduledMatch> rows = IntStream.rangeClosed(1, season.getMatchCount())
                 .mapToObj(matchNumber -> {
                     Match match = byNumber.get(matchNumber);
@@ -101,7 +102,7 @@ public class RosterService {
                     List<Attendance> ofMatch = answers.getOrDefault(match.getId(), List.of());
                     return ScheduledMatch.of(
                             match,
-                            games.countByMatch(match) > 0,
+                            played.contains(match.getId()),
                             count(ofMatch, AttendanceStatus.CONFIRMED),
                             count(ofMatch, AttendanceStatus.WAITING));
                 })
@@ -241,8 +242,10 @@ public class RosterService {
         if (open.isEmpty()) {
             return new MyMatches(true, List.of());
         }
-        List<Match> upcoming = matches.findBySeasonInOrderBySeasonNumberDescMatchNumber(open).stream()
-                .filter(match -> games.countByMatch(match) == 0)
+        List<Match> inOpenSeasons = matches.findBySeasonInOrderBySeasonNumberDescMatchNumber(open);
+        Set<Integer> played = playedAmong(inOpenSeasons);
+        List<Match> upcoming = inOpenSeasons.stream()
+                .filter(match -> !played.contains(match.getId()))
                 .toList();
         Map<Integer, List<Attendance>> answers = byMatch(upcoming);
         List<MyMatch> rows = upcoming.stream()
@@ -526,6 +529,11 @@ public class RosterService {
     }
 
     /** These matches' answers, by match. */
+    /** The ids of those matches that have games saved, in one query rather than one per match. */
+    private Set<Integer> playedAmong(Collection<Match> some) {
+        return some.isEmpty() ? Set.of() : games.matchIdsWithGames(some);
+    }
+
     private Map<Integer, List<Attendance>> byMatch(Collection<Match> ofMatches) {
         return attendance.findByMatchIdIn(ofMatches.stream().map(Match::getId).toList()).stream()
                 .collect(Collectors.groupingBy(Attendance::getMatchId));
