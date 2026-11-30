@@ -13,8 +13,8 @@ import { TranslocoDirective, TranslocoService } from "@jsverse/transloco";
 
 import type { Language } from "../shared/language";
 import { LanguageService } from "../shared/language";
-import type { LegalPageId } from "./legal-content";
 import { LEGAL, UPDATED } from "./legal-content";
+import type { LegalPageId } from "./legal-pages";
 
 /** One of the legal pages, in the language on screen; which one comes from the route's data. */
 @Component({

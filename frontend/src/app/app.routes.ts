@@ -1,28 +1,12 @@
 import type { Routes } from "@angular/router";
 
-import { AccountPage } from "./account/account";
 import { accountGuard } from "./account/account-guard";
 import { adminGuard } from "./admin/admin-guard";
-import { BrandingAdminPage } from "./admin/branding/branding";
-import { ClaimsAdminPage } from "./admin/claims/claims";
-import { MembersAdminPage } from "./admin/members/members";
-import { PlayersAdminPage } from "./admin/players/players";
-import { RosterAdminPage } from "./admin/roster/roster";
-import { ScheduleAdminPage } from "./admin/schedule/schedule";
-import { ScoresAdminPage } from "./admin/scores/scores";
-import { ScoringAdminPage } from "./admin/scoring/scoring";
-import { SeasonsAdminPage } from "./admin/seasons/seasons";
-import { ClaimPage } from "./claim/claim";
-import { HelpPage } from "./help/help-page";
 import { HomePage } from "./home/home";
-import { JoinPage } from "./join/join";
 import { OrgShell } from "./layout/org-shell";
 import { PlatformShell } from "./layout/platform-shell";
-import { LEGAL_PAGES } from "./legal/legal-content";
-import { LegalPage } from "./legal/legal-page";
-import { MyMatchesPage } from "./my-matches/my-matches";
+import { LEGAL_PAGES } from "./legal/legal-pages";
 import { NotFoundPage } from "./not-found/not-found";
-import { PlatformPage } from "./platform/platform";
 import { platformGuard } from "./platform/platform-guard";
 import { seasonsResolver } from "./results/current-season";
 import { LeaderboardPage } from "./results/leaderboard/leaderboard";
@@ -31,7 +15,6 @@ import { MatchesPage } from "./results/matches/matches";
 import { PlayerPage } from "./results/player/player";
 import { PlayersPage } from "./results/players/players";
 import { organizationResolver } from "./shared/organization";
-import { SignInPage } from "./sign-in/sign-in";
 
 export const routes: Routes = [
   {
@@ -41,17 +24,22 @@ export const routes: Routes = [
       { component: MatchPage, path: "matches/:match" },
       { component: PlayersPage, path: "players" },
       { component: PlayerPage, path: "players/:player" },
-      { canActivate: [accountGuard], component: ClaimPage, path: "claim" },
+      {
+        canActivate: [accountGuard],
+        loadComponent: () => import("./claim/claim").then((m) => m.ClaimPage),
+        path: "claim",
+      },
       // The link admins share to invite players: the claim page, joining at once.
       {
         canActivate: [accountGuard],
-        component: ClaimPage,
         data: { join: true },
+        loadComponent: () => import("./claim/claim").then((m) => m.ClaimPage),
         path: "join",
       },
       {
         canActivate: [accountGuard],
-        component: MyMatchesPage,
+        loadComponent: () =>
+          import("./my-matches/my-matches").then((m) => m.MyMatchesPage),
         path: "me/matches",
       },
       { path: "me/seasons", redirectTo: "me/matches" },
@@ -59,16 +47,56 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         children: [
           { path: "", pathMatch: "full", redirectTo: "scores" },
-          { component: ScoresAdminPage, path: "scores" },
-          { component: PlayersAdminPage, path: "players" },
-          { component: SeasonsAdminPage, path: "seasons" },
+          {
+            loadComponent: () =>
+              import("./admin/scores/scores").then((m) => m.ScoresAdminPage),
+            path: "scores",
+          },
+          {
+            loadComponent: () =>
+              import("./admin/players/players").then((m) => m.PlayersAdminPage),
+            path: "players",
+          },
+          {
+            loadComponent: () =>
+              import("./admin/seasons/seasons").then((m) => m.SeasonsAdminPage),
+            path: "seasons",
+          },
 
-          { component: ScheduleAdminPage, path: "schedule" },
-          { component: RosterAdminPage, path: "matches/:match/roster" },
-          { component: ScoringAdminPage, path: "scoring" },
-          { component: MembersAdminPage, path: "members" },
-          { component: BrandingAdminPage, path: "branding" },
-          { component: ClaimsAdminPage, path: "claims" },
+          {
+            loadComponent: () =>
+              import("./admin/schedule/schedule").then(
+                (m) => m.ScheduleAdminPage
+              ),
+            path: "schedule",
+          },
+          {
+            loadComponent: () =>
+              import("./admin/roster/roster").then((m) => m.RosterAdminPage),
+            path: "matches/:match/roster",
+          },
+          {
+            loadComponent: () =>
+              import("./admin/scoring/scoring").then((m) => m.ScoringAdminPage),
+            path: "scoring",
+          },
+          {
+            loadComponent: () =>
+              import("./admin/members/members").then((m) => m.MembersAdminPage),
+            path: "members",
+          },
+          {
+            loadComponent: () =>
+              import("./admin/branding/branding").then(
+                (m) => m.BrandingAdminPage
+              ),
+            path: "branding",
+          },
+          {
+            loadComponent: () =>
+              import("./admin/claims/claims").then((m) => m.ClaimsAdminPage),
+            path: "claims",
+          },
         ],
         path: "admin",
       },
@@ -81,19 +109,39 @@ export const routes: Routes = [
   {
     children: [
       { component: HomePage, path: "", pathMatch: "full" },
-      { component: SignInPage, path: "sign-in" },
+      {
+        loadComponent: () =>
+          import("./sign-in/sign-in").then((m) => m.SignInPage),
+        path: "sign-in",
+      },
       {
         canActivate: [platformGuard],
-        component: PlatformPage,
+        loadComponent: () =>
+          import("./platform/platform").then((m) => m.PlatformPage),
         path: "platform",
       },
-      { canActivate: [accountGuard], component: AccountPage, path: "account" },
-      { component: HelpPage, path: "help" },
-      { component: JoinPage, path: "join" },
-      { component: JoinPage, path: "join/:code" },
+      {
+        canActivate: [accountGuard],
+        loadComponent: () =>
+          import("./account/account").then((m) => m.AccountPage),
+        path: "account",
+      },
+      {
+        loadComponent: () => import("./help/help-page").then((m) => m.HelpPage),
+        path: "help",
+      },
+      {
+        loadComponent: () => import("./join/join").then((m) => m.JoinPage),
+        path: "join",
+      },
+      {
+        loadComponent: () => import("./join/join").then((m) => m.JoinPage),
+        path: "join/:code",
+      },
       ...LEGAL_PAGES.map((page) => ({
-        component: LegalPage,
         data: { page },
+        loadComponent: () =>
+          import("./legal/legal-page").then((m) => m.LegalPage),
         path: page,
       })),
       { component: NotFoundPage, path: "not-found" },

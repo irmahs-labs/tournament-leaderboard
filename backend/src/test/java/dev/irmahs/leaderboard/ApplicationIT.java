@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -45,6 +46,21 @@ class ApplicationIT {
                 .bodyJson()
                 .extractingPath("$.status")
                 .isEqualTo("UP");
+    }
+
+    @Test
+    void letsBrowsersKeepTheHashedFilesButNotThePage() throws Exception {
+        String script =
+                new PathMatchingResourcePatternResolver().getResources("classpath:/static/main-*.js")[0].getFilename();
+
+        assertThat(mvc.get().uri("/" + script))
+                .hasStatusOk()
+                .headers()
+                .hasValue("Cache-Control", "max-age=31536000, public, immutable");
+        assertThat(mvc.get().uri("/org/alsace-arena"))
+                .hasStatusOk()
+                .headers()
+                .hasValue("Cache-Control", "no-cache, no-store, max-age=0, must-revalidate");
     }
 
     @Test

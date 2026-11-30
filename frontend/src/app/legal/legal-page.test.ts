@@ -6,7 +6,8 @@ import { TranslocoService } from "@jsverse/transloco";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { openAlsace, rendered, testProviders, text, texts } from "../testing";
-import { LEGAL, LEGAL_PAGES } from "./legal-content";
+import { LEGAL } from "./legal-content";
+import { LEGAL_PAGES } from "./legal-pages";
 
 const open = async (url: string): Promise<HTMLElement> =>
   rendered(await RouterTestingHarness.create(url));
