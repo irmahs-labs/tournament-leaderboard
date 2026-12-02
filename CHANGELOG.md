@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.1](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.0.0...v1.0.1) (2026-12-02)
+
+
+### Fixes
+
+* no button cut off at any width: tables wrap, then stack as cards on phones ([#93](https://github.com/irmahs-labs/tournament-leaderboard/issues/93)) ([27b0801](https://github.com/irmahs-labs/tournament-leaderboard/commit/27b08010bf511e68d0fbf5c491b5f9a3afe28e6f))
+
+
+### Performance
+
+* cache the hashed build files, load pages on demand, and count played matches in one query ([#96](https://github.com/irmahs-labs/tournament-leaderboard/issues/96)) ([2d1ae7f](https://github.com/irmahs-labs/tournament-leaderboard/commit/2d1ae7ffd3ca4abeda3149df2be511dd8e4b4386))
+* load an organisation's seasons alongside the organisation ([#97](https://github.com/irmahs-labs/tournament-leaderboard/issues/97)) ([7840ec9](https://github.com/irmahs-labs/tournament-leaderboard/commit/7840ec910585c61d89cccda116e4b29facb41c1a))
+
 ## 1.0.0 (2026-11-23)
 
 
