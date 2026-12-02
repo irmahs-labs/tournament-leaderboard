@@ -263,6 +263,13 @@ const EN: Record<LegalPageId, LegalDocument> = {
         ],
       },
       {
+        heading: "Children",
+        paragraphs: [
+          "Signing in is for people aged 15 or older. In France, under 15 a parent's or guardian's consent is needed for an online service like this one (article 45 of the loi Informatique et Libertés); the site can't collect it, so younger players don't sign in: an admin can still add them and publish their results.",
+          "Admins who add a player under 15 must have a parent's or guardian's agreement first, and publish only their Riot ID and results. A parent or guardian can ask for a child's data to be removed at the contact address; it is deleted without having to give a reason.",
+        ],
+      },
+      {
         heading: "Cookies",
         links: [{ href: "/cookies", text: "Cookie policy" }],
         paragraphs: [
@@ -286,8 +293,8 @@ const EN: Record<LegalPageId, LegalDocument> = {
       {
         heading: "Organisers' accounts",
         items: [
-          "Only sign in with your own Google account, and keep it secure.",
-          "Admins are responsible for the players, results and seasons they enter: they must be accurate, and players must be told that their results are published.",
+          "Only sign in with your own Google account, and keep it secure. You must be 15 or older to sign in.",
+          "Admins are responsible for the players, results and seasons they enter: they must be accurate, and players must be told that their results are published. For a player under 15, a parent or guardian must agree first.",
           "Remove a player's data when they ask, or pass the request on to the contact address.",
           "An admin's access can be removed if these terms aren't followed.",
         ],
@@ -548,6 +555,13 @@ const FR: Record<LegalPageId, LegalDocument> = {
         ],
       },
       {
+        heading: "Enfants",
+        paragraphs: [
+          "La connexion est réservée aux personnes de 15 ans ou plus. En France, avant 15 ans, le consentement d'un parent ou tuteur est nécessaire pour un service en ligne comme celui-ci (article 45 de la loi Informatique et Libertés) ; le site ne peut pas le recueillir, donc les joueurs plus jeunes ne se connectent pas : un administrateur peut toujours les ajouter et publier leurs résultats.",
+          "Les administrateurs qui ajoutent un joueur de moins de 15 ans doivent d'abord avoir l'accord d'un parent ou tuteur, et ne publier que son Riot ID et ses résultats. Un parent ou tuteur peut demander la suppression des données d'un enfant à l'adresse de contact ; elles sont effacées sans qu'il soit besoin de donner de raison.",
+        ],
+      },
+      {
         heading: "Cookies",
         links: [{ href: "/cookies", text: "Politique de cookies" }],
         paragraphs: [
@@ -571,8 +585,8 @@ const FR: Record<LegalPageId, LegalDocument> = {
       {
         heading: "Les comptes des organisateurs",
         items: [
-          "Connectez-vous uniquement avec votre propre compte Google, et protégez-le.",
-          "Les administrateurs sont responsables des joueurs, résultats et saisons qu'ils saisissent : ils doivent être exacts, et les joueurs doivent savoir que leurs résultats sont publiés.",
+          "Connectez-vous uniquement avec votre propre compte Google, et protégez-le. Il faut avoir 15 ans ou plus pour se connecter.",
+          "Les administrateurs sont responsables des joueurs, résultats et saisons qu'ils saisissent : ils doivent être exacts, et les joueurs doivent savoir que leurs résultats sont publiés. Pour un joueur de moins de 15 ans, un parent ou tuteur doit d'abord donner son accord.",
           "Retirez les données d'un joueur quand il le demande, ou transmettez sa demande à l'adresse de contact.",
           "L'accès d'un administrateur peut être retiré si ces conditions ne sont pas respectées.",
         ],
@@ -615,4 +629,4 @@ export const LEGAL: Record<Language, Record<LegalPageId, LegalDocument>> = {
 };
 
 /** When the legal pages last changed, as YYYY-MM-DD. */
-export const UPDATED = "2026-11-22";
+export const UPDATED = "2026-12-02";
