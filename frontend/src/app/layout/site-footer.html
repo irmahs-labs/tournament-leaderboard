@@ -36,6 +36,20 @@
             {{ contact }}</span
           ></a
         >
+        @if (version(); as version) { @if (releaseNotes(version); as notes) {
+        <a
+          class="version"
+          [href]="notes"
+          [attr.aria-label]="t('footer.versionLabel', { version })"
+          >v{{ version }}</a
+        >
+        } @else {
+        <span
+          class="version"
+          [attr.aria-label]="t('footer.version', { version })"
+          >v{{ version }}</span
+        >
+        } }
       </p>
     </div>
   </div>

@@ -23,7 +23,7 @@
   gap: 12px;
 }
 
-/* Three lines: the credit, the legal pages, then GitHub and contact. */
+/* Three lines: the credit, the legal pages, then GitHub, contact and the version. */
 .credit {
   display: flex;
   flex-direction: column;
@@ -61,4 +61,9 @@ a {
 .strong {
   color: var(--text);
   font-weight: 600;
+}
+
+/* The version running: figures that line up, so 1.0.1 and 1.1.0 take the same room. */
+.version {
+  font-variant-numeric: tabular-nums;
 }

@@ -9,6 +9,8 @@
       "terms": "Terms of use"
     },
     "contact": "Contact",
+    "version": "Version {{version}}",
+    "versionLabel": "Version {{version}}: what changed",
     "socialLabel": "{{org}} elsewhere",
     "social": {
       "discord": "Discord",
