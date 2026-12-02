@@ -56,6 +56,7 @@ describe("the legal pages", () => {
       "lang",
       "theme",
       "signInReturnTo",
+      "foundingDraft",
     ]);
     expect(texts(page, "thead th")).toHaveLength(4);
     expect(text(page.querySelector("caption"))).toBe(

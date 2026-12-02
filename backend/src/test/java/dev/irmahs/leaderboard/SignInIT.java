@@ -131,6 +131,19 @@ class SignInIT {
     }
 
     @Test
+    void anAddressThatNeedsSignInKeepsNoSessionForSomeoneSignedOut() {
+        MvcTestResult refused = mvc.get()
+                .uri("/api/orgs/alsace-arena/admin/players")
+                .accept("text/html")
+                .exchange();
+
+        assertThat(refused).hasStatus(401);
+        assertThat(refused.getRequest().getSession(false))
+                .as("no saved request")
+                .isNull();
+    }
+
+    @Test
     void tellsTheSignedInPersonWhoTheyAreAndWhereTheyBelong() {
         accounts.signIn(profile("google-1", "owner@example.com"));
         Organization closed = new Organization("closed-bar", "Closed Bar", null);

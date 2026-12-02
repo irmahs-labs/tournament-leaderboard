@@ -105,11 +105,15 @@ class AccountIT {
                 .update();
 
         String session = StoredSignIn.save(sessions, "google-admin");
+        String otherDevice = StoredSignIn.save(sessions, "google-admin");
 
         var deleted = mvc.delete().uri("/api/me").with(csrf()).cookie(StoredSignIn.cookie(session));
 
         assertThat(deleted).hasStatus(204);
         assertThat(sessions.findById(session)).as("signed out").isNull();
+        assertThat(sessions.findById(otherDevice))
+                .as("signed out on other devices")
+                .isNull();
         em.flush();
         assertThat(accountsWithEmail("admin@example.com")).isZero();
         assertThat(jdbc.sql("SELECT count(*) FROM organization_members WHERE user_id = :admin")
