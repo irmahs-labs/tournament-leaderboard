@@ -3,8 +3,7 @@
 # Code cloud sessions (adapted from irmahs-labs/template): the Java dependencies,
 # frontend/node_modules (through Maven's `npm ci`) and the frontend jar the
 # backend depends on. It runs only when a file that decides what gets installed
-# has changed since the install last succeeded. legacy/ is frozen, so it is
-# not installed.
+# has changed since the install last succeeded.
 set -euo pipefail
 
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then

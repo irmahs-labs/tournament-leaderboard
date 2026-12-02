@@ -12,7 +12,6 @@ organisations such as Alsace Arena's Spike Tournament.
 | `backend/` | The API: Java 21, Spring Boot 4, PostgreSQL with Flyway. Its jar also serves the Angular app. |
 | `frontend/` | The Angular 22 app, built by Maven into the backend jar. |
 | `deploy/` | How it runs on the shared irmahs.dev server, with the root `Dockerfile` and `compose.prod.yaml`. See [`deploy/README.md`](deploy/README.md). |
-| `legacy/` | The old app, Next.js 16 on Supabase, which this one replaced. Asleep and frozen, kept for reference. See [`legacy/README.md`](legacy/README.md). |
 
 Every merge into `main` that passes CI deploys the live site.
 

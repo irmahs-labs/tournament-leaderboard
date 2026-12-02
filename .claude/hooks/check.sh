@@ -4,8 +4,6 @@
 #   frontend/  Ultracite (Oxlint with the anti-slop plugin, and Oxfmt), then the typecheck
 #   backend/   Spotless (palantir-java-format), then compiling main and test code
 #
-# legacy/ is frozen: nobody edits it, so it isn't checked.
-#
 # Exit 0: clean. Exit 2: the problems left over go to stderr, which Claude Code
 # hands back to Claude to fix. The auto-fixer can change types, so a clean lint
 # alone is not taken as clean.

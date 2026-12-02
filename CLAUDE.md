@@ -53,9 +53,6 @@ typecheck in `frontend/`, Spotless and a compile in `backend/`. In cloud session
 
 ## Layout
 
-- `legacy/` — the old app (Next.js 16 + Supabase), replaced by the rewrite and put to sleep: its
-  Vercel project no longer builds. It is **frozen**: don't change, install or build anything in
-  it. Kept for reference; its own guide is [`legacy/CLAUDE.md`](legacy/CLAUDE.md).
 - The rewrite, built with Maven from the root `pom.xml` (parent: Spring Boot 4.1, Java 21):
   - `frontend/` — Angular 22 (standalone components, Vitest, tests named `*.test.ts`). Organised
     by feature like the backend: `src/app/shared/` for what every feature uses, `layout/` for the
@@ -104,7 +101,6 @@ when she wants a version, which tags `vX.Y.Z`. Don't edit `version.txt`, `CHANGE
 
 ## Rules
 
-- Don't touch `legacy/`: no edits, no dependency updates, no builds.
 - `main` is protected by a ruleset: changes land through pull requests only, and only once the
   **Build and test** check (with the quality gate) has passed, since every merge into it deploys
   production.

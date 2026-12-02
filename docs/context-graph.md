@@ -4,7 +4,7 @@ A map of the rewrite: what each part is, what it depends on, and what's built so
 current: any pull request that adds, removes or reconnects a package, endpoint, table, screen,
 workflow or phase updates this file in the same pull request.
 
-Last updated: 2026-11-30, with cached static files, lazy-loaded pages, one query for played matches, and the seasons loading alongside the organisation.
+Last updated: 2026-12-02, with the old app (legacy/) and the Supabase import (deploy/import) removed.
 
 ## System
 
@@ -16,8 +16,6 @@ flowchart LR
     app -->|JDBC as leaderboard_app| db[(Postgres 17<br/>internal network)]
     app -->|OAuth 2 / OIDC| google[Google sign-in]
     flyway[Flyway, as leaderboard_owner] --> db
-    legacy[legacy/ Next.js on Vercel<br/>asleep, frozen] -.-> supabase[(Supabase)]
-    supabase -.->|deploy/import, on-server.sh at cutover| db
 ```
 
 ## Repository
@@ -28,12 +26,11 @@ flowchart TD
     root --> be[backend/<br/>Spring Boot]
     fe -->|jar with static/| be
     be --> mig[db/migration<br/>Flyway scripts]
-    deploy[deploy/<br/>db-init, import, rollout.sh, README] --> prod[compose.prod.yaml]
+    deploy[deploy/<br/>db-init, rollout.sh, README] --> prod[compose.prod.yaml]
     ci[.github/workflows/ci.yml<br/>mvnw verify + SonarQube Cloud] --> root
     rel[.github/workflows/release.yml<br/>release-please: a release pull request on main; merged, it tags vX.Y.Z and sets version.txt] -->|"starts CI on its pull request"| ci
     ci -->|"after build, on a push to main"| dep[.github/workflows/deploy.yml<br/>dump, rollout.sh: the new app beside the old, then the old stopped; health check through Caddy]
     dep --> prod
-    legacy[legacy/<br/>frozen: never touch]
 ```
 
 ## Backend packages

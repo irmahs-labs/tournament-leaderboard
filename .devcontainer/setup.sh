@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs once when the dev container is first created. It sets up the Spring Boot +
-# Angular rewrite; legacy/ is frozen and isn't installed or built here.
+# Angular app.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

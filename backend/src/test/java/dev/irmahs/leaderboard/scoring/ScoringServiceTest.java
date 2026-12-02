@@ -25,7 +25,7 @@ class ScoringServiceTest {
     }
 
     /**
-     * The live site's formula, copied from legacy/src/constants/scoring.ts. Its "performanceScore" is the
+     * The old site's formula, copied from its src/constants/scoring.ts (in git history before the old app was removed). Its "performanceScore" is the
      * performance score here.
      */
     private static long legacyScore(

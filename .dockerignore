@@ -4,7 +4,6 @@
 .devcontainer
 .idea
 .vscode
-legacy
 deploy
 **/node_modules
 **/target
