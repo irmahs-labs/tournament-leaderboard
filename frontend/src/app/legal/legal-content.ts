@@ -66,8 +66,8 @@ const EN: Record<LegalPageId, LegalDocument> = {
             ],
             [
               "JSESSIONID",
-              "Cookie, this site, only once you sign in",
-              "Keeps you signed in. It can't be read by scripts.",
+              "Cookie, this site, only once you start signing in",
+              "Keeps you signed in, and links Google's answer to the sign-in you started. It can't be read by scripts.",
               "Until you sign out, or 30 days after you signed in",
             ],
             [
@@ -87,6 +87,12 @@ const EN: Record<LegalPageId, LegalDocument> = {
               "Session storage, only while signing in",
               "Brings you back to the page you were on after signing in with Google.",
               "Deleted after signing in, or when you close the tab",
+            ],
+            [
+              "foundingDraft",
+              "Session storage, only if you create an organisation before signing in",
+              "Keeps the name and address you typed while Google signs you in, so you don't type them again.",
+              "Deleted when you come back from signing in, or when you close the tab",
             ],
           ],
         },
@@ -153,7 +159,7 @@ const EN: Record<LegalPageId, LegalDocument> = {
   },
   privacy: {
     intro:
-      "What personal data this site keeps, why, for how long, and your rights over it, under the General Data Protection Regulation (GDPR) and the French loi Informatique et Libertés. The site only keeps what it needs to show tournament results and to let organisers sign in.",
+      "What personal data this site keeps, why, for how long, and your rights over it, under the General Data Protection Regulation (GDPR) and the French loi Informatique et Libertés. The site only keeps what it needs to show tournament results and to let organisers and players sign in.",
     sections: [
       {
         heading: "Who is responsible",
@@ -166,7 +172,7 @@ const EN: Record<LegalPageId, LegalDocument> = {
       {
         heading: "What is kept, and why",
         paragraphs: [
-          "Giving this data is never required to view the site. Signing in is only for organisers; without it you can still see every result. The site uses no analytics, no advertising and no automated decision-making, and it sells nothing. It has no contact form: writing to the contact address uses your own email.",
+          "Giving this data is never required to view the site. Signing in is only for organisers and for players who want to answer for matches or follow their notices; without it you can still see every result. The site uses no analytics, no advertising and no automated decision-making, and it sells nothing. It has no contact form: writing to the contact address uses your own email.",
         ],
         table: {
           caption: "Personal data kept by the site",
@@ -186,9 +192,15 @@ const EN: Record<LegalPageId, LegalDocument> = {
             ],
             [
               "Players of a tournament",
-              "Season sign-ups made before November 2026, when they were replaced by answering each match: the seasons you signed up for and when. No longer collected or shown.",
-              "None any more: kept only until the next update of the site removes them.",
-              "Deleted with the next update of the site.",
+              "The Google email address an admin expects a player to sign in with, if they add one. Only the organisation's admins see it.",
+              "Linking the player's profile to their account when they first sign in with that address. Legitimate interest of the organisers (article 6(1)(f)).",
+              "Until the admins remove it, or until you object.",
+            ],
+            [
+              "Players who sign in",
+              "Your requests to have a player profile linked to your account: which profile, your note, the admins' answer and its reason, who answered and when. You and the organisation's admins see them.",
+              "Letting the admins check that a profile is yours before linking it, which you ask for by sending the request. Necessary for the service you use (article 6(1)(b)).",
+              "As long as your account exists, or until the organisation is deleted.",
             ],
             [
               "Players of a tournament",
@@ -197,16 +209,16 @@ const EN: Record<LegalPageId, LegalDocument> = {
               "As long as the organisation keeps its tournament history, or until you object.",
             ],
             [
-              "People who sign in (organisers)",
-              "Google account id, email address and name, sent by Google when you sign in; which organisations you belong to and your role there. The site doesn't keep your Google picture or your password: it never sees it.",
-              "Signing you in and letting you manage your organisation, which you ask for by signing in. Necessary for the service you use (article 6(1)(b)).",
-              "As long as your account exists. Ask for its deletion at any time.",
+              "People who sign in",
+              "Google account id, email address and name, sent by Google when you sign in; your Riot ID and Discord username, if you give them; which organisations you belong to and your role there. The site doesn't keep your Google picture or your password: it never sees it.",
+              "Signing you in and letting you take part in or manage your organisations, which you ask for by signing in. Necessary for the service you use (article 6(1)(b)).",
+              "As long as your account exists. You can delete it at any time on the Your account page (an organisation's owner hands it on first), or ask at the contact address.",
             ],
             [
               "People who sign in",
               "Your sign-in session: what Google sent when you signed in (account id, email address and name), kept in the site's database so an update of the site doesn't sign you out.",
               "Keeping you signed in, which you ask for by signing in. Necessary for the service you use (article 6(1)(b)).",
-              "Deleted when you sign out, or 30 days after your last visit.",
+              "Deleted when you sign out or delete your account (on every device then), or 30 days after your last visit.",
             ],
             [
               "People who sign in",
@@ -222,7 +234,7 @@ const EN: Record<LegalPageId, LegalDocument> = {
             ],
             [
               "Every visitor",
-              "Technical data needed to deliver the pages, such as your IP address, handled by the network provider Cloudflare. The server itself keeps no log of visits. The header's online count is the number of pages open right now, counted from their open connections and kept only in memory: it identifies no one and nothing is stored.",
+              "Technical data needed to deliver the pages, such as your IP address, handled by the network provider Cloudflare. The server itself keeps no log of visits. To stop abuse, it counts how many requests each IP address made in the last minute, in memory only: the count is never stored and is forgotten after a minute. The header's online count is the number of pages open right now, counted from their open connections and kept only in memory: it identifies no one and nothing is stored.",
               "Delivering the site and protecting it from attacks. Legitimate interest (article 6(1)(f)).",
               "Under Cloudflare's retention rules.",
             ],
@@ -234,7 +246,7 @@ const EN: Record<LegalPageId, LegalDocument> = {
         items: [
           "Hetzner Online GmbH (Germany): hosts the server and its database.",
           "Cloudflare, Inc. (United States): delivers the pages and protects the site. Data it handles can be transferred to the United States; Cloudflare has certified to the EU-U.S. Data Privacy Framework, which the European Commission considers adequate.",
-          "Google LLC (United States): signs organisers in with their Google account. Google has certified to the EU-U.S. Data Privacy Framework. Google uses your account under its own privacy policy.",
+          "Google LLC (United States): signs organisers and players in with their Google account. Google has certified to the EU-U.S. Data Privacy Framework. Google uses your account under its own privacy policy.",
         ],
         links: [
           {
@@ -247,7 +259,7 @@ const EN: Record<LegalPageId, LegalDocument> = {
           },
         ],
         paragraphs: [
-          "Results and standings are public: anyone can see them on the site and through its public API. Discord usernames and accounts are only visible to the organisation's admins.",
+          "Results and standings are public: anyone can see them on the site and through its public API. Discord usernames, email addresses and accounts are only visible to the organisation's admins (and Discord usernames to its members while they pick their profile).",
           "The site uses these providers, who only handle the data to provide their service:",
         ],
       },
@@ -287,11 +299,11 @@ const EN: Record<LegalPageId, LegalDocument> = {
         heading: "The service",
         paragraphs: [
           "Tournament Leaderboard shows the results, standings and statistics of community Valorant tournaments. It is free: there is nothing to buy, no subscription and no payment, so there is nothing to refund.",
-          "Anyone can view the results without an account. Organisers sign in with Google to manage their organisation.",
+          "Anyone can view the results without an account. Organisers sign in with Google to manage their organisation, and players to answer for matches.",
         ],
       },
       {
-        heading: "Organisers' accounts",
+        heading: "Accounts",
         items: [
           "Only sign in with your own Google account, and keep it secure. You must be 15 or older to sign in.",
           "Admins are responsible for the players, results and seasons they enter: they must be accurate, and players must be told that their results are published. For a player under 15, a parent or guardian must agree first.",
@@ -304,7 +316,7 @@ const EN: Record<LegalPageId, LegalDocument> = {
         items: [
           "Don't publish content that is unlawful, offensive, or about people who didn't take part.",
           "Don't try to break, overload or get around the site's security.",
-          "The public API can be read by people and programs, AI agents included, at a reasonable pace.",
+          "The public API can be read by people and programs, AI agents included, at a reasonable pace: up to 1,200 requests a minute from one address, after which it answers 429 for a minute.",
         ],
       },
       {
@@ -353,8 +365,8 @@ const FR: Record<LegalPageId, LegalDocument> = {
             ],
             [
               "JSESSIONID",
-              "Cookie, ce site, seulement une fois connecté",
-              "Vous garde connecté. Les scripts ne peuvent pas le lire.",
+              "Cookie, ce site, seulement à partir du moment où vous commencez à vous connecter",
+              "Vous garde connecté, et relie la réponse de Google à la connexion que vous avez commencée. Les scripts ne peuvent pas le lire.",
               "Jusqu'à la déconnexion, ou 30 jours après la connexion",
             ],
             [
@@ -374,6 +386,12 @@ const FR: Record<LegalPageId, LegalDocument> = {
               "Stockage de session, seulement pendant la connexion",
               "Vous ramène à la page où vous étiez après la connexion avec Google.",
               "Effacé après la connexion, ou à la fermeture de l'onglet",
+            ],
+            [
+              "foundingDraft",
+              "Stockage de session, seulement si vous créez une organisation avant de vous connecter",
+              "Garde le nom et l'adresse saisis pendant que Google vous connecte, pour ne pas avoir à les retaper.",
+              "Effacé au retour de la connexion, ou à la fermeture de l'onglet",
             ],
           ],
         },
@@ -440,7 +458,7 @@ const FR: Record<LegalPageId, LegalDocument> = {
   },
   privacy: {
     intro:
-      "Les données personnelles que ce site conserve, pourquoi, combien de temps, et vos droits, selon le Règlement général sur la protection des données (RGPD) et la loi Informatique et Libertés. Le site ne garde que ce qu'il lui faut pour afficher les résultats des tournois et permettre aux organisateurs de se connecter.",
+      "Les données personnelles que ce site conserve, pourquoi, combien de temps, et vos droits, selon le Règlement général sur la protection des données (RGPD) et la loi Informatique et Libertés. Le site ne garde que ce qu'il lui faut pour afficher les résultats des tournois et permettre aux organisateurs et aux joueurs de se connecter.",
     sections: [
       {
         heading: "Responsable du traitement",
@@ -453,7 +471,7 @@ const FR: Record<LegalPageId, LegalDocument> = {
       {
         heading: "Ce qui est conservé, et pourquoi",
         paragraphs: [
-          "Aucune de ces données n'est exigée pour consulter le site. La connexion ne sert qu'aux organisateurs ; sans elle, tous les résultats restent visibles. Le site n'utilise ni mesure d'audience, ni publicité, ni décision automatisée, et ne vend rien. Il n'a pas de formulaire de contact : écrire à l'adresse de contact passe par votre propre messagerie.",
+          "Aucune de ces données n'est exigée pour consulter le site. La connexion ne sert qu'aux organisateurs et aux joueurs qui veulent répondre aux matchs ou suivre leurs notifications ; sans elle, tous les résultats restent visibles. Le site n'utilise ni mesure d'audience, ni publicité, ni décision automatisée, et ne vend rien. Il n'a pas de formulaire de contact : écrire à l'adresse de contact passe par votre propre messagerie.",
         ],
         table: {
           caption: "Données personnelles conservées par le site",
@@ -478,9 +496,15 @@ const FR: Record<LegalPageId, LegalDocument> = {
             ],
             [
               "Joueurs d'un tournoi",
-              "Les inscriptions aux saisons faites avant novembre 2026, remplacées depuis par la réponse à chaque match : les saisons auxquelles vous vous êtes inscrit et quand. Plus collectées ni affichées.",
-              "Aucune désormais : conservées seulement jusqu'à ce que la prochaine mise à jour du site les supprime.",
-              "Supprimées à la prochaine mise à jour du site.",
+              "L'adresse e-mail Google avec laquelle un administrateur attend qu'un joueur se connecte, s'il en ajoute une. Seuls les administrateurs de l'organisation la voient.",
+              "Relier le profil du joueur à son compte quand il se connecte pour la première fois avec cette adresse. Intérêt légitime des organisateurs (article 6(1)(f)).",
+              "Jusqu'à ce que les administrateurs la retirent, ou jusqu'à votre opposition.",
+            ],
+            [
+              "Joueurs qui se connectent",
+              "Vos demandes pour relier un profil de joueur à votre compte : quel profil, votre message, la réponse des administrateurs et sa raison, qui a répondu et quand. Vous et les administrateurs de l'organisation les voyez.",
+              "Permettre aux administrateurs de vérifier qu'un profil est bien le vôtre avant de le relier, ce que vous demandez en envoyant la demande. Nécessaire au service utilisé (article 6(1)(b)).",
+              "Tant que votre compte existe, ou jusqu'à la suppression de l'organisation.",
             ],
             [
               "Joueurs d'un tournoi",
@@ -489,16 +513,16 @@ const FR: Record<LegalPageId, LegalDocument> = {
               "Tant que l'organisation conserve l'historique de son tournoi, ou jusqu'à votre opposition.",
             ],
             [
-              "Personnes qui se connectent (organisateurs)",
-              "Identifiant du compte Google, adresse e-mail et nom, transmis par Google à la connexion ; les organisations dont vous faites partie et votre rôle. Le site ne garde ni votre photo Google ni votre mot de passe : il ne le voit jamais.",
-              "Vous connecter et vous permettre de gérer votre organisation, ce que vous demandez en vous connectant. Nécessaire au service utilisé (article 6(1)(b)).",
-              "Tant que votre compte existe. Vous pouvez demander sa suppression à tout moment.",
+              "Personnes qui se connectent",
+              "Identifiant du compte Google, adresse e-mail et nom, transmis par Google à la connexion ; votre Riot ID et votre nom Discord, si vous les donnez ; les organisations dont vous faites partie et votre rôle. Le site ne garde ni votre photo Google ni votre mot de passe : il ne le voit jamais.",
+              "Vous connecter et vous permettre de participer à vos organisations ou de les gérer, ce que vous demandez en vous connectant. Nécessaire au service utilisé (article 6(1)(b)).",
+              "Tant que votre compte existe. Vous pouvez le supprimer à tout moment sur la page Votre compte (le propriétaire d'une organisation la transmet d'abord), ou le demander à l'adresse de contact.",
             ],
             [
               "Personnes qui se connectent",
               "Votre session de connexion : ce que Google a transmis à la connexion (identifiant du compte, adresse e-mail et nom), gardé dans la base de données du site pour qu'une mise à jour du site ne vous déconnecte pas.",
               "Vous garder connecté, ce que vous demandez en vous connectant. Nécessaire au service utilisé (article 6(1)(b)).",
-              "Supprimée à la déconnexion, ou 30 jours après votre dernière visite.",
+              "Supprimée à la déconnexion ou à la suppression de votre compte (alors sur tous vos appareils), ou 30 jours après votre dernière visite.",
             ],
             [
               "Personnes qui se connectent",
@@ -514,7 +538,7 @@ const FR: Record<LegalPageId, LegalDocument> = {
             ],
             [
               "Tout visiteur",
-              "Données techniques nécessaires pour afficher les pages, comme votre adresse IP, traitées par le fournisseur réseau Cloudflare. Le serveur lui-même ne garde aucun journal des visites. Le nombre de personnes en ligne, dans l'en-tête, compte les pages ouvertes à cet instant d'après leurs connexions ouvertes, en mémoire seulement : il n'identifie personne et rien n'est enregistré.",
+              "Données techniques nécessaires pour afficher les pages, comme votre adresse IP, traitées par le fournisseur réseau Cloudflare. Le serveur lui-même ne garde aucun journal des visites. Pour empêcher les abus, il compte combien de requêtes chaque adresse IP a faites dans la dernière minute, en mémoire seulement : ce compte n'est jamais enregistré et s'oublie au bout d'une minute. Le nombre de personnes en ligne, dans l'en-tête, compte les pages ouvertes à cet instant d'après leurs connexions ouvertes, en mémoire seulement : il n'identifie personne et rien n'est enregistré.",
               "Délivrer le site et le protéger des attaques. Intérêt légitime (article 6(1)(f)).",
               "Selon les règles de conservation de Cloudflare.",
             ],
@@ -526,7 +550,7 @@ const FR: Record<LegalPageId, LegalDocument> = {
         items: [
           "Hetzner Online GmbH (Allemagne) : héberge le serveur et sa base de données.",
           "Cloudflare, Inc. (États-Unis) : délivre les pages et protège le site. Les données qu'il traite peuvent être transférées aux États-Unis ; Cloudflare a adhéré au Data Privacy Framework UE–États-Unis, que la Commission européenne juge adéquat.",
-          "Google LLC (États-Unis) : connecte les organisateurs avec leur compte Google. Google a adhéré au Data Privacy Framework UE–États-Unis, et utilise votre compte selon sa propre politique de confidentialité.",
+          "Google LLC (États-Unis) : connecte les organisateurs et les joueurs avec leur compte Google. Google a adhéré au Data Privacy Framework UE–États-Unis, et utilise votre compte selon sa propre politique de confidentialité.",
         ],
         links: [
           {
@@ -539,7 +563,7 @@ const FR: Record<LegalPageId, LegalDocument> = {
           },
         ],
         paragraphs: [
-          "Les résultats et les classements sont publics : chacun peut les voir sur le site et par son API publique. Les noms Discord et les comptes ne sont visibles que des administrateurs de l'organisation.",
+          "Les résultats et les classements sont publics : chacun peut les voir sur le site et par son API publique. Les noms Discord, les adresses e-mail et les comptes ne sont visibles que des administrateurs de l'organisation (et les noms Discord de ses membres quand ils choisissent leur profil).",
           "Le site fait appel à ces prestataires, qui ne traitent les données que pour fournir leur service :",
         ],
       },
@@ -579,11 +603,11 @@ const FR: Record<LegalPageId, LegalDocument> = {
         heading: "Le service",
         paragraphs: [
           "Tournament Leaderboard affiche les résultats, classements et statistiques de tournois communautaires de Valorant. Il est gratuit : rien à acheter, pas d'abonnement ni de paiement, donc rien à rembourser.",
-          "Tout le monde peut consulter les résultats sans compte. Les organisateurs se connectent avec Google pour gérer leur organisation.",
+          "Tout le monde peut consulter les résultats sans compte. Les organisateurs se connectent avec Google pour gérer leur organisation, et les joueurs pour répondre aux matchs.",
         ],
       },
       {
-        heading: "Les comptes des organisateurs",
+        heading: "Les comptes",
         items: [
           "Connectez-vous uniquement avec votre propre compte Google, et protégez-le. Il faut avoir 15 ans ou plus pour se connecter.",
           "Les administrateurs sont responsables des joueurs, résultats et saisons qu'ils saisissent : ils doivent être exacts, et les joueurs doivent savoir que leurs résultats sont publiés. Pour un joueur de moins de 15 ans, un parent ou tuteur doit d'abord donner son accord.",
@@ -596,7 +620,7 @@ const FR: Record<LegalPageId, LegalDocument> = {
         items: [
           "Ne publiez pas de contenu illicite, offensant, ou concernant des personnes qui n'ont pas participé.",
           "N'essayez pas de casser, de surcharger ou de contourner la sécurité du site.",
-          "L'API publique peut être lue par des personnes et des programmes, agents d'IA compris, à un rythme raisonnable.",
+          "L'API publique peut être lue par des personnes et des programmes, agents d'IA compris, à un rythme raisonnable : jusqu'à 1 200 requêtes par minute depuis une même adresse, au-delà de quoi elle répond 429 pendant une minute.",
         ],
       },
       {

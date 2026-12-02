@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.session.FindByIndexNameSessionRepository;
+import org.springframework.session.Session;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -21,10 +23,15 @@ public class MeController {
 
     private final AccountService accounts;
     private final IdentityService identity;
+    private final FindByIndexNameSessionRepository<? extends Session> sessions;
 
-    MeController(AccountService accounts, IdentityService identity) {
+    MeController(
+            AccountService accounts,
+            IdentityService identity,
+            FindByIndexNameSessionRepository<? extends Session> sessions) {
         this.accounts = accounts;
         this.identity = identity;
+        this.sessions = sessions;
     }
 
     @GetMapping("/api/me")
@@ -40,11 +47,15 @@ public class MeController {
         return me(user);
     }
 
-    /** Deletes the signed-in person's account, then signs them out. */
+    /**
+     * Deletes the signed-in person's account, then signs them out everywhere: their sessions on
+     * other devices hold their email and name too, so they go as well.
+     */
     @DeleteMapping("/api/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal OidcUser user, HttpServletRequest request) throws ServletException {
         accounts.delete(user.getSubject());
         request.logout();
+        sessions.findByPrincipalName(user.getName()).keySet().forEach(sessions::deleteById);
     }
 }

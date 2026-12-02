@@ -4,7 +4,7 @@ A map of the rewrite: what each part is, what it depends on, and what's built so
 current: any pull request that adds, removes or reconnects a package, endpoint, table, screen,
 workflow or phase updates this file in the same pull request.
 
-Last updated: 2026-11-30, with cached static files, lazy-loaded pages, one query for played matches, and the seasons loading alongside the organisation.
+Last updated: 2026-12-02, with per-address rate limits keyed on Cloudflare's CF-Connecting-IP, no saved request for signed-out visitors, deleting an account signing it out on every device, and the old app (legacy/) and the Supabase import (deploy/import) removed.
 
 ## System
 
@@ -16,8 +16,6 @@ flowchart LR
     app -->|JDBC as leaderboard_app| db[(Postgres 17<br/>internal network)]
     app -->|OAuth 2 / OIDC| google[Google sign-in]
     flyway[Flyway, as leaderboard_owner] --> db
-    legacy[legacy/ Next.js on Vercel<br/>asleep, frozen] -.-> supabase[(Supabase)]
-    supabase -.->|deploy/import, on-server.sh at cutover| db
 ```
 
 ## Repository
@@ -28,12 +26,11 @@ flowchart TD
     root --> be[backend/<br/>Spring Boot]
     fe -->|jar with static/| be
     be --> mig[db/migration<br/>Flyway scripts]
-    deploy[deploy/<br/>db-init, import, rollout.sh, README] --> prod[compose.prod.yaml]
+    deploy[deploy/<br/>db-init, rollout.sh, README] --> prod[compose.prod.yaml]
     ci[.github/workflows/ci.yml<br/>mvnw verify + SonarQube Cloud] --> root
     rel[.github/workflows/release.yml<br/>release-please: a release pull request on main; merged, it tags vX.Y.Z and sets version.txt] -->|"starts CI on its pull request"| ci
     ci -->|"after build, on a push to main"| dep[.github/workflows/deploy.yml<br/>dump, rollout.sh: the new app beside the old, then the old stopped; health check through Caddy]
     dep --> prod
-    legacy[legacy/<br/>frozen: never touch]
 ```
 
 ## Backend packages
@@ -88,6 +85,7 @@ flowchart LR
     seasons --> events
     stats --> events
     team --> events
+    team --> security
     organizations --> events
     presence
     system
@@ -95,10 +93,10 @@ flowchart LR
 
 | Package | Holds |
 |---|---|
-| `accounts` | `AppUser`, `GoogleProfile`, `AccountService` (sign-in, initial memberships, platform admins, linking a player whose expected email matches, deleting an account unless it owns an organisation), `AccessProperties`, `IdentityService` (the account's Riot ID and Discord: changed on every linked profile at once, given to a profile when it's linked, taken from the first one), `MeController` (`GET` and `DELETE /api/me`, signing out after a deletion; `PUT /api/me/identity`; `/api/me` lists active memberships and, apart, suspended ones) |
+| `accounts` | `AppUser`, `GoogleProfile`, `AccountService` (sign-in, initial memberships, platform admins, linking a player whose expected email matches, deleting an account unless it owns an organisation, then every session of it, on every device), `AccessProperties`, `IdentityService` (the account's Riot ID and Discord: changed on every linked profile at once, given to a profile when it's linked, taken from the first one), `MeController` (`GET` and `DELETE /api/me`, signing out after a deletion; `PUT /api/me/identity`; `/api/me` lists active memberships and, apart, suspended ones) |
 | `members` | `OrganizationMember` (role ADMIN or PLAYER, one owner), `Membership` |
 | `organizations` | `Organization` (with its `SocialLinks`), `OrganizationService` (`requireActive`, `recordActivity`), `OrganizationView`, `BrandingService` (names, language, accent, places per match, links checked by `SocialSite`; the logo, told apart by its bytes), `OrganizationLogo`, the public org and logo endpoints, `BrandingController` |
-| `security` | `SecurityConfig` (CSRF for SPAs, 401 on `/api/**`, Google sign-in ending on the Angular `/sign-in`), `GoogleUserService` (verified email only), `OrgAccess` (`@orgAccess.isAdmin`: the organisation's admins, and platform admins, who run every organisation; `/api/orgs/*/me/**` needs sign-in, even to read), `SessionConfig` (sessions in the database through Spring Session JDBC, so deploys don't sign anyone out; an attribute a new version can't read signs that person out instead of failing) |
+| `security` | `SecurityConfig` (CSRF for SPAs, 401 on `/api/**`, Google sign-in ending on the Angular `/sign-in`), `GoogleUserService` (verified email only), `OrgAccess` (`@orgAccess.isAdmin`: the organisation's admins, and platform admins, who run every organisation; `/api/orgs/*/me/**` needs sign-in, even to read), `SessionConfig` (sessions in the database through Spring Session JDBC, so deploys don't sign anyone out; an attribute a new version can't read signs that person out instead of failing), `ClientAddress` (the visitor's address: Cloudflare's CF-Connecting-IP, else the connection's, since Caddy trusts no proxy and X-Forwarded-For is Cloudflare's), `RateLimit` (so many requests per address in a sliding window, in memory), `RateLimitFilter` + `RateLimitProperties` (per address and minute, before Spring Security: 30 Google sign-in starts and ends, 120 API changes, 1,200 API reads; 429 with Retry-After beyond); no request is saved for after sign-in (`NullRequestCache`), so a signed-out call keeps no session |
 | `tenancy` | `OrganizationScopeFilter` + `OrganizationScopedTransactionManager`: sets `app.organization_id` per transaction for row-level security |
 | `players` | `Player`, `PlayerAlias`, `AliasKind`, `RiotIds` (Riot's Name#TAG format, required for a new or changed Riot ID: adding a player, renaming one, a new player on Scores, creating one's profile, My account; one saved before stays as it is), `PlayerAdminService` (search, add, edit, a Google email expected in advance seen by admins only; `rerank` for a linked player; a linked player's Riot ID and Discord are refused to admins (409) and the list marks them `linked`; rename keeps the old Riot ID as an alias), `PlayerController` (the public list: Riot ID and aliases; Discord only for admins and members claiming) |
 | `ranks` | `Rank`, public rank list |
@@ -112,7 +110,7 @@ flowchart LR
 | `rosters` | `Attendance` (match_attendance: CONFIRMED, WAITING or DECLINED, from the app, an admin or the waiting list), `RosterService` (the season's schedule; planning, calling off; a match's roster with every player of the organisation who hasn't answered, as available; an admin moving anyone, even without an account or once locked, never past the places; places, set with the plan, never below those confirmed; locking; a player's upcoming matches in every season under way and their answer: a place while there is one and nobody waiting, the waiting list after that, first come first served; when a place frees up (a confirmed player leaves, a place is added, automatic moves or the match back on, the roster unlocked) the first player waiting takes it unless locked or decided by hand, publishing `MovedUp`; admins reorder the waiting list; a match planned, moved or called off publishes `MatchChanged`; reminding those who haven't answered, by an admin or by `ReplyByReminders` two days before the reply-by date, once per match, publishes `Reminded`), `RosterController` |
 | `events` | What other packages tell `notices` about, published in the same transaction as the change: `AdminChanged` (scores, seasons, rules, branding, members), `ClaimSent`, `ClaimAnswered`, `MatchChanged`, `OrganizationStatusChanged` |
 | `notices` | `NoticeStore` (notifications, through JDBC: a jsonb of details), `NoticeKind`, `NoticeService` (turns events into notices for the players linked to an account, or the admins but not the one who made the change; a match change waits 10 minutes and replaces one not shown yet, so a planned then moved match is one notice; read notices are forgotten after 90 days), `NoticeController` (`GET /api/me/notifications`, the latest 50 and the unread count; `POST /api/me/notifications/read`) |
-| `team` | `Invite` (organization_invites; only a hash of the code), `InviteCodes` (8 characters without look-alikes, SHA-256), `TeamService` (the Members screen: roles, removal, ownership (handed on by the owner, or by a platform admin, also for an organisation without one), admin invites), `JoinService` (what a code is for; using it, its row locked), `MembershipController` (leaving an organisation, never as its owner), `CodeLookupLimit` (10 lookups a minute per address, in memory) |
+| `team` | `Invite` (organization_invites; only a hash of the code), `InviteCodes` (8 characters without look-alikes, SHA-256), `TeamService` (the Members screen: roles, removal, ownership (handed on by the owner, or by a platform admin, also for an organisation without one), admin invites), `JoinService` (what a code is for; using it, its row locked), `MembershipController` (leaving an organisation, never as its owner), `CodeLookupLimit` (10 lookups a minute per address, from `ClientAddress`, in memory) |
 | `presence` | `OnlineCount` (open pages, in memory only; changes sent at most once a second, a heartbeat every 25 s), `GET /api/online` as server-sent events |
 | `system` | `/api/version`; `UnknownPageResolver` (a browser on an address nobody serves gets the app's Not found page with a 404; the API and files keep JSON problems); `SpaController` forwards the Angular router's addresses (`/org/**` (the claim page included), `/not-found`, `/platform`, `/account`, `/join`, `/join/*`, `/sign-in`, `/help`, `/legal`, `/privacy`, `/cookies`, `/terms`) to `index.html` ; `StaticAssetCaching` lets browsers and Cloudflare keep the build's hashed scripts, stylesheets and fonts for a year, while `index.html` and the translations stay uncached |
 
