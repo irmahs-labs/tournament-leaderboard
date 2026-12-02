@@ -164,7 +164,7 @@
     "title": "Connexion",
     "why": "Les admins se connectent pour saisir les scores et gérer leur organisation. Les joueurs se connectent pour suivre leurs propres stats.",
     "google": "Continuer avec Google",
-    "privacy": "Nous ne recevons de Google que votre nom, votre adresse e-mail et votre photo de profil. Aucun mot de passe n'est enregistré ici.",
+    "privacy": "Google ne nous transmet que votre nom, votre adresse e-mail et votre photo de profil, et seuls les deux premiers sont gardés. Aucun mot de passe n'est stocké ici. La connexion est réservée aux personnes de 15 ans ou plus.",
     "failed": "La connexion n'a pas abouti. Réessayez avec un compte Google dont l'adresse e-mail est vérifiée.",
     "signedIn": "Connecté",
     "organisations": "Vos organisations",

@@ -16,3 +16,8 @@ leaderboard:
   access:
     platform-admins: Platform@Example.com
     initial-members: alsace-arena:OWNER:owner@example.com, alsace-arena:ADMIN:admin@example.com, nowhere:ADMIN:admin@example.com
+  # Every test request comes from 127.0.0.1; RateLimitTest checks the limits themselves.
+  rate-limits:
+    sign-in: 100000
+    writes: 100000
+    reads: 100000

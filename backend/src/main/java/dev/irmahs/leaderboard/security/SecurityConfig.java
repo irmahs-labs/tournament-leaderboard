@@ -11,6 +11,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.savedrequest.NullRequestCache;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 /**
@@ -25,6 +26,9 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
  *   <li>Signing in starts at /oauth2/authorization/google and ends on the Angular /sign-in page;
  *       Spring's own login page is off.
  *   <li>Changes need the CSRF token the Angular app sends back from the XSRF-TOKEN cookie.
+ *   <li>No request is saved for after sign-in: the Angular app remembers where to go back to, and
+ *       saving one would keep a session in the database for anyone, even a bot, who calls an
+ *       address that needs sign-in.
  * </ul>
  */
 @Configuration
@@ -68,6 +72,7 @@ class SecurityConfig {
                 .logout(logout -> logout.logoutUrl("/api/logout")
                         .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
                 .csrf(csrf -> csrf.spa())
+                .requestCache(cache -> cache.requestCache(new NullRequestCache()))
                 .exceptionHandling(errors -> errors.defaultAuthenticationEntryPointFor(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
                         PathPatternRequestMatcher.withDefaults().matcher("/api/**")));

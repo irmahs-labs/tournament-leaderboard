@@ -1,6 +1,7 @@
 package dev.irmahs.leaderboard.team;
 
 import dev.irmahs.leaderboard.members.Membership;
+import dev.irmahs.leaderboard.security.ClientAddress;
 import dev.irmahs.leaderboard.team.JoinService.JoinView;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -14,7 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * The join page: anyone can see what a code is for; using it needs a signed-in account. Lookups
- * are limited per address, so guessing codes is pointless.
+ * are limited per address (the visitor's, from Cloudflare), so guessing codes is pointless.
  */
 @RestController
 public class JoinController {
@@ -41,7 +42,7 @@ public class JoinController {
     }
 
     private void checkLimit(HttpServletRequest request) {
-        if (!limit.allow(request.getRemoteAddr())) {
+        if (!limit.allow(ClientAddress.of(request))) {
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Too many tries: wait a minute");
         }
     }
