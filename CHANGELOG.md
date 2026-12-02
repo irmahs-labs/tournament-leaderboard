@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.1.0...v1.2.0) (2026-12-02)
+
+
+### Features
+
+* report a bug from the footer, read by the platform admin ([#104](https://github.com/irmahs-labs/tournament-leaderboard/issues/104)) ([0afe907](https://github.com/irmahs-labs/tournament-leaderboard/commit/0afe9072cf6c2c03f1d7e51085d80e992503bff2))
+
 ## [1.1.0](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.0.1...v1.1.0) (2026-12-02)
 
 
