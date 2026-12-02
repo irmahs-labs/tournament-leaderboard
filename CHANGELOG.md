@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.0.1...v1.1.0) (2026-12-02)
+
+
+### Features
+
+* show the version running in the footer ([#102](https://github.com/irmahs-labs/tournament-leaderboard/issues/102)) ([c329e0f](https://github.com/irmahs-labs/tournament-leaderboard/commit/c329e0fa1221f37bde6731ca105dd2a8f49bb66b))
+
+
+### Fixes
+
+* rate-limit by the visitor's address, align the privacy policy with the code, and remove the old app ([c5c7dc8](https://github.com/irmahs-labs/tournament-leaderboard/commit/c5c7dc834b7af88b3a8477308be8021272954249))
+
 ## [1.0.1](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.0.0...v1.0.1) (2026-12-02)
 
 
