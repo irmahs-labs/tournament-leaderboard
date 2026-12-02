@@ -1,0 +1,51 @@
+<ng-container *transloco="let t">
+  <div class="intro-text">
+    <span class="eyebrow">Tournament Leaderboard</span>
+    <h1 class="display">{{ t("bugReport.title") }}</h1>
+    <p class="lede muted">{{ t("bugReport.lede") }}</p>
+  </div>
+
+  <p
+    class="status"
+    role="status"
+    [class.failed]="action.outcome()?.ok === false"
+  >
+    {{ action.outcome()?.text }}
+  </p>
+
+  @if (sent()) {
+  <div class="row">
+    @if (page) {
+    <a class="button start" [routerLink]="page">{{ t("bugReport.back") }}</a>
+    } @else {
+    <a class="button start" routerLink="/">{{ t("bugReport.home") }}</a>
+    }
+  </div>
+  } @else {
+  <section class="panel block" aria-labelledby="report-title">
+    <h2 class="heading" id="report-title">{{ t("bugReport.what") }}</h2>
+    <label class="field">
+      <span class="label">{{ t("bugReport.messageLabel") }}</span>
+      <textarea
+        #message
+        rows="6"
+        [attr.maxlength]="maxMessage"
+        [placeholder]="t('bugReport.messageHint')"
+      ></textarea>
+    </label>
+    <p class="muted small">
+      @if (page) { {{ t("bugReport.sentWithPage", { page }) }} } @else { {{
+      t("bugReport.sentWith") }} }
+      <a routerLink="/privacy">{{ t("bugReport.privacy") }}</a>
+    </p>
+    <button
+      type="button"
+      class="button start"
+      [disabled]="action.busy()"
+      (click)="send(message.value)"
+    >
+      {{ t("bugReport.send") }}
+    </button>
+  </section>
+  }
+</ng-container>

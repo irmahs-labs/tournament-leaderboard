@@ -172,7 +172,7 @@ const EN: Record<LegalPageId, LegalDocument> = {
       {
         heading: "What is kept, and why",
         paragraphs: [
-          "Giving this data is never required to view the site. Signing in is only for organisers and for players who want to answer for matches or follow their notices; without it you can still see every result. The site uses no analytics, no advertising and no automated decision-making, and it sells nothing. It has no contact form: writing to the contact address uses your own email.",
+          "Giving this data is never required to view the site. Signing in is only for organisers and for players who want to answer for matches or follow their notices; without it you can still see every result. The site uses no analytics, no advertising and no automated decision-making, and it sells nothing. Its only form is Report a bug, for people signed in; otherwise, writing to the contact address uses your own email.",
         ],
         table: {
           caption: "Personal data kept by the site",
@@ -225,6 +225,12 @@ const EN: Record<LegalPageId, LegalDocument> = {
               "Your notices: news about your matches, your claims and, for admins, what other admins changed, with when you read them.",
               "Telling you what changed in your organisations, which you ask for by joining one. Necessary for the service you use (article 6(1)(b)).",
               "Until 90 days after you read them, or until your account is deleted.",
+            ],
+            [
+              "People who sign in",
+              "The bug reports you send: your message, the page you were on, the site's version, your browser (its User-Agent), when, and your account. Only the site's publisher sees them.",
+              "Finding and fixing what doesn't work, which you ask for by sending the report. Necessary for the service you use (article 6(1)(b)).",
+              "Until the publisher deletes it once dealt with, or until your account is deleted.",
             ],
             [
               "People invited to an organisation",
@@ -471,7 +477,7 @@ const FR: Record<LegalPageId, LegalDocument> = {
       {
         heading: "Ce qui est conservé, et pourquoi",
         paragraphs: [
-          "Aucune de ces données n'est exigée pour consulter le site. La connexion ne sert qu'aux organisateurs et aux joueurs qui veulent répondre aux matchs ou suivre leurs notifications ; sans elle, tous les résultats restent visibles. Le site n'utilise ni mesure d'audience, ni publicité, ni décision automatisée, et ne vend rien. Il n'a pas de formulaire de contact : écrire à l'adresse de contact passe par votre propre messagerie.",
+          "Aucune de ces données n'est exigée pour consulter le site. La connexion ne sert qu'aux organisateurs et aux joueurs qui veulent répondre aux matchs ou suivre leurs notifications ; sans elle, tous les résultats restent visibles. Le site n'utilise ni mesure d'audience, ni publicité, ni décision automatisée, et ne vend rien. Son seul formulaire est Signaler un bug, pour les personnes connectées ; sinon, écrire à l'adresse de contact passe par votre propre messagerie.",
         ],
         table: {
           caption: "Données personnelles conservées par le site",
@@ -529,6 +535,12 @@ const FR: Record<LegalPageId, LegalDocument> = {
               "Vos notifications : les nouvelles de vos matchs, de vos demandes et, pour les admins, ce que les autres admins ont changé, avec la date à laquelle vous les avez lues.",
               "Vous dire ce qui a changé dans vos organisations, ce que vous demandez en en rejoignant une. Nécessaire au service que vous utilisez (article 6(1)(b)).",
               "Jusqu'à 90 jours après leur lecture, ou jusqu'à la suppression de votre compte.",
+            ],
+            [
+              "Personnes qui se connectent",
+              "Les bugs que vous signalez : votre message, la page où vous étiez, la version du site, votre navigateur (son User-Agent), la date, et votre compte. Seul l'éditeur du site les voit.",
+              "Trouver et corriger ce qui ne marche pas, ce que vous demandez en envoyant le signalement. Nécessaire au service que vous utilisez (article 6(1)(b)).",
+              "Jusqu'à ce que l'éditeur le supprime une fois traité, ou jusqu'à la suppression de votre compte.",
             ],
             [
               "Personnes invitées dans une organisation",

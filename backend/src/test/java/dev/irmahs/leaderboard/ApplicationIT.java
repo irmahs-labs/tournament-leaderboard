@@ -97,6 +97,8 @@ class ApplicationIT {
                 "/org/alsace-arena/matches/3/4",
                 "/not-found",
                 "/platform",
+                "/platform/bug-reports",
+                "/report-a-bug",
                 "/account",
                 "/join",
                 "/join/K7QM-4FXP",

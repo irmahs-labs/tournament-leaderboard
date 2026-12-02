@@ -3,6 +3,9 @@
     <span class="eyebrow">{{ t("platform.eyebrow") }}</span>
     <h1 class="display">{{ t("platform.title") }}</h1>
     <p class="lede muted">{{ t("platform.lede") }}</p>
+    <a class="to-reports" routerLink="/platform/bug-reports"
+      >{{ t("bugReports.title") }}</a
+    >
   </div>
 
   @if (list.error()) {

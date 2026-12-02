@@ -1,0 +1,69 @@
+<ng-container *transloco="let t">
+  <div class="intro-text">
+    <span class="eyebrow">{{ t("platform.eyebrow") }}</span>
+    <h1 class="display">{{ t("bugReports.title") }}</h1>
+    <p class="lede muted">{{ t("bugReports.lede") }}</p>
+    <a class="back" routerLink="/platform">{{ t("bugReports.toPlatform") }}</a>
+  </div>
+
+  <p
+    class="status"
+    role="status"
+    [class.failed]="action.outcome()?.ok === false"
+  >
+    {{ action.outcome()?.text }}
+  </p>
+
+  @if (list.error()) {
+  <p class="panel notice" role="alert">{{ t("bugReports.loadFailed") }}</p>
+  } @else if (!list.hasValue()) {
+  <p class="muted" aria-live="polite">{{ t("bugReports.loading") }}</p>
+  } @else if (reports().length === 0) {
+  <p class="panel notice">{{ t("bugReports.none") }}</p>
+  } @else {
+  <ul class="reports">
+    @for (report of reports(); track report.id) {
+    <li class="panel report">
+      <div class="head">
+        <strong
+          >{{ report.name ?? report.email ?? t("bugReports.gone") }}</strong
+        >
+        @if (report.email) {
+        <a class="muted small" [href]="'mailto:' + report.email"
+          >{{ report.email }}</a
+        >
+        }
+        <span class="muted small">{{ language.moment(report.createdAt) }}</span>
+      </div>
+      <p class="message">{{ report.message }}</p>
+      <dl class="facts">
+        <div>
+          <dt>{{ t("bugReports.page") }}</dt>
+          <dd>
+            @if (report.page; as page) {
+            <a [href]="page">{{ page }}</a>
+            } @else { – }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ t("bugReports.version") }}</dt>
+          <dd>{{ report.version ?? "–" }}</dd>
+        </div>
+        <div>
+          <dt>{{ t("bugReports.browser") }}</dt>
+          <dd>{{ report.browser ?? "–" }}</dd>
+        </div>
+      </dl>
+      <button
+        type="button"
+        class="button-ghost danger start"
+        [disabled]="action.busy()"
+        (click)="remove(report)"
+      >
+        {{ t("bugReports.delete") }}
+      </button>
+    </li>
+    }
+  </ul>
+  }
+</ng-container>

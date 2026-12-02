@@ -20,7 +20,8 @@
       "tiktok": "TikTok",
       "website": "Site web"
     },
-    "help": "Aide"
+    "help": "Aide",
+    "reportBug": "Signaler un bug"
   },
   "header": {
     "signIn": "Se connecter",
@@ -705,6 +706,39 @@
     "deleteMismatch": "Ce n'est pas « {{name}} » : rien n'a été supprimé.",
     "deleted": "{{name}} est supprimée.",
     "deleteNotEmpty": "{{name}} n'est pas vide : {{games}} parties enregistrées, {{admins}} admins. Ses résultats, joueurs, saisons et membres sont supprimés avec elle, pour tout le monde. Vous êtes sûr·e ?"
+  },
+  "bugReport": {
+    "title": "Signaler un bug",
+    "lede": "Quelque chose ne marche pas ou ne fait pas ce que vous attendiez ? Dites-le-nous, on s'en occupe.",
+    "what": "Ce qui ne va pas",
+    "messageLabel": "Votre message",
+    "messageHint": "Ce que vous avez fait, ce que vous attendiez, et ce qui s'est passé à la place.",
+    "sentWithPage": "Envoyé avec votre compte, la page où vous étiez ({{page}}), la version de l'application et votre navigateur.",
+    "sentWith": "Envoyé avec votre compte, la version de l'application et votre navigateur.",
+    "privacy": "Ce que nous en faisons",
+    "send": "Envoyer le signalement",
+    "empty": "Dites d'abord ce qui ne va pas.",
+    "thanks": "Merci ! Votre signalement est envoyé.",
+    "tooMany": "Vous avez envoyé 5 signalements cette heure-ci. Réessayez plus tard.",
+    "failed": "Ça n'a pas marché. Réessayez.",
+    "back": "Revenir à la page",
+    "home": "Revenir à l'accueil"
+  },
+  "bugReports": {
+    "title": "Signalements de bugs",
+    "lede": "Ce que les gens ont signalé depuis le pied de page, du plus récent au plus ancien. Supprimez chacun une fois traité.",
+    "toPlatform": "Revenir aux organisations",
+    "loading": "Chargement des signalements…",
+    "loadFailed": "Les signalements n'ont pas pu être chargés. Réessayez dans un instant.",
+    "none": "Aucun signalement. Tout est calme.",
+    "gone": "Compte supprimé",
+    "page": "Page",
+    "version": "Version",
+    "browser": "Navigateur",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer ce signalement ? C'est définitif.",
+    "deleted": "Le signalement est supprimé.",
+    "failed": "Ça n'a pas marché. Réessayez."
   },
   "account": {
     "eyebrow": "Connecté avec Google",
