@@ -27,6 +27,7 @@ import type { Notices } from "./shared/notices";
 import { NoticesService } from "./shared/notices";
 import type { Organization } from "./shared/organization";
 import type { Me } from "./shared/session";
+import { VersionService } from "./shared/version";
 
 export const ALSACE: Organization = {
   accentColor: "#2F5BFF",
@@ -252,8 +253,16 @@ export class QuietNotices {
 /** The app's routes, a fake back end, and both languages loaded from the real files. */
 export const testProviders = ({
   notices = false,
-}: { notices?: boolean } = {}): (Provider | EnvironmentProviders)[] => [
+  version = false,
+}: { notices?: boolean; version?: boolean } = {}): (
+  | Provider
+  | EnvironmentProviders
+)[] => [
   ...(notices ? [] : [{ provide: NoticesService, useClass: QuietNotices }]),
+  // The footer's version, fixed, so pages don't ask /api/version in every test.
+  ...(version
+    ? []
+    : [{ provide: VersionService, useValue: { version: signal("1.0.1") } }]),
   provideHttpClient(),
   provideHttpClientTesting(),
   provideRouter(routes, withComponentInputBinding()),

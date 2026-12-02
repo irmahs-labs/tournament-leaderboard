@@ -110,7 +110,7 @@ describe("the footer", () => {
     localStorage.clear();
   });
 
-  it("puts the credit, the legal pages, then GitHub and contact on three lines", async () => {
+  it("puts the credit, the legal pages, then GitHub, contact and the version on three lines", async () => {
     const page = rendered(await openAlsace("/org/alsace-arena"));
     const credit = page.ownerDocument.querySelector("footer .credit");
     const contact = credit?.querySelector<HTMLAnchorElement>("a[href^=mailto]");
@@ -124,6 +124,7 @@ describe("the footer", () => {
     expect(texts(credit?.lastElementChild ?? page, "a")).toStrictEqual([
       "GitHub",
       "Contact tournament-leaderboard@irmahs.dev",
+      "v1.0.1",
     ]);
     expect(contact?.getAttribute("href")).toBe(
       "mailto:tournament-leaderboard@irmahs.dev"

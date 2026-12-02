@@ -55,6 +55,16 @@ describe("the app's pages", () => {
     expect(document.title).toBe("Alsace Arena · Spike Tournament");
   });
 
+  it("shows the version running in the footer, linked to its release notes", async () => {
+    const page = await open("/org/alsace-arena");
+    const version = page.querySelector<HTMLAnchorElement>("footer a.version");
+
+    expect(text(version)).toBe("v1.0.1");
+    expect(version?.href).toBe(
+      "https://github.com/irmahs-labs/tournament-leaderboard/releases/tag/v1.0.1"
+    );
+  });
+
   it("applies the organisation's accent and language", async () => {
     await open("/org/alsace-arena");
 
