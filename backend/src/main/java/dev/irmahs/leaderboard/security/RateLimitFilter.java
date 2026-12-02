@@ -29,7 +29,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 class RateLimitFilter extends OncePerRequestFilter {
 
     private static final Duration MINUTE = Duration.ofMinutes(1);
-    private static final Set<String> READS = Set.of("GET", "HEAD", "OPTIONS");
+    private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS");
 
     private final RateLimit signIn;
     private final RateLimit writes;
@@ -71,7 +71,7 @@ class RateLimitFilter extends OncePerRequestFilter {
             return signIn;
         }
         if (path.startsWith("/api/")) {
-            return READS.contains(request.getMethod()) ? reads : writes;
+            return SAFE_METHODS.contains(request.getMethod()) ? reads : writes;
         }
         return null;
     }
