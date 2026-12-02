@@ -4,7 +4,7 @@ A map of the rewrite: what each part is, what it depends on, and what's built so
 current: any pull request that adds, removes or reconnects a package, endpoint, table, screen,
 workflow or phase updates this file in the same pull request.
 
-Last updated: 2026-12-02, with the version running shown in the footer.
+Last updated: 2026-12-02, with bug reports: Report a bug in the footer, and the platform admin's Bug reports screen.
 
 ## System
 
@@ -62,6 +62,8 @@ flowchart LR
     founding --> members
     founding --> organizations
     platform --> accounts
+    bugreports --> accounts
+    bugreports --> security
     platform --> members
     platform --> organizations
     claims --> accounts
@@ -105,6 +107,7 @@ flowchart LR
 | `scoring` | `ScoringService` (the only place points are computed: per game, a match or season adding up its games; a stat not recorded doesn't count), `BonusCalculator` (HIGHEST/LOWEST, MVP/SVP from the place, AT_LEAST; ties all win; nothing from a stat not recorded) |
 | `stats` | `GameStat`, `StatLine`, `PlayerTally`, `SeasonResultsService` (public results; each standing carries the player's current rank), `ScoresService` (Enter scores), `RulesAdminService` (the Scoring screen: changes a season's rules and works out every saved game's automatic bonuses again; adds the admins' own bonuses, coded from their name, and removes bonuses with their awards; a finished season's rules can't change) |
 | `founding` | `FoundingService` (anyone signed in creates an organisation and owns it: address checked and not reserved, 3 owned at most except for platform admins, 409 when taken), `FoundingController` |
+| `bugreports` | `BugReport` (bug_reports), `BugReportService` (anyone signed in sends one: message up to 2,000 characters, the page, the build's version and the browser's User-Agent; 5 an hour per account, in memory; the platform admin lists them with who sent them and deletes each once dealt with; they go with the account), `BugReportController` (`POST /api/bug-reports`; `GET /api/platform/bug-reports`, `DELETE /api/platform/bug-reports/{id}`) |
 | `platform` | `PlatformService` (platform admins only: every organisation with its owner, members, activity and whether the home page features it; suspending and reactivating; deleting one once its name is typed, asking again when it has games or other admins; deleting a player who never played, in any organisation), `Deletions` (games and admins per organisation; deleting an organisation with its games, players, seasons and members, or a player with their aliases, claims and answers, through JDBC), `PlatformController` |
 | `claims` | `PlayerClaim` (player_claims), `ClaimService` (join as a player; claim an unclaimed player with a note; cancel; creating one's own profile with no admin (the account's Riot ID and Discord when it has them; refused while a claim waits or the Riot ID is taken); the admins' queue; accepting links the member and declines the other claims for that player; nobody accepts their own while another admin exists, the only admin's is marked self-approved; the linked player edits their own details), `ClaimController` |
 | `rosters` | `Attendance` (match_attendance: CONFIRMED, WAITING or DECLINED, from the app, an admin or the waiting list), `RosterService` (the season's schedule; planning, calling off; a match's roster with every player of the organisation who hasn't answered, as available; an admin moving anyone, even without an account or once locked, never past the places; places, set with the plan, never below those confirmed; locking; a player's upcoming matches in every season under way and their answer: a place while there is one and nobody waiting, the waiting list after that, first come first served; when a place frees up (a confirmed player leaves, a place is added, automatic moves or the match back on, the roster unlocked) the first player waiting takes it unless locked or decided by hand, publishing `MovedUp`; admins reorder the waiting list; a match planned, moved or called off publishes `MatchChanged`; reminding those who haven't answered, by an admin or by `ReplyByReminders` two days before the reply-by date, once per match, publishes `Reminded`), `RosterController` |
@@ -112,7 +115,7 @@ flowchart LR
 | `notices` | `NoticeStore` (notifications, through JDBC: a jsonb of details), `NoticeKind`, `NoticeService` (turns events into notices for the players linked to an account, or the admins but not the one who made the change; a match change waits 10 minutes and replaces one not shown yet, so a planned then moved match is one notice; read notices are forgotten after 90 days), `NoticeController` (`GET /api/me/notifications`, the latest 50 and the unread count; `POST /api/me/notifications/read`) |
 | `team` | `Invite` (organization_invites; only a hash of the code), `InviteCodes` (8 characters without look-alikes, SHA-256), `TeamService` (the Members screen: roles, removal, ownership (handed on by the owner, or by a platform admin, also for an organisation without one), admin invites), `JoinService` (what a code is for; using it, its row locked), `MembershipController` (leaving an organisation, never as its owner), `CodeLookupLimit` (10 lookups a minute per address, from `ClientAddress`, in memory) |
 | `presence` | `OnlineCount` (open pages, in memory only; changes sent at most once a second, a heartbeat every 25 s), `GET /api/online` as server-sent events |
-| `system` | `/api/version` (the build's version, shown in the footer); `UnknownPageResolver` (a browser on an address nobody serves gets the app's Not found page with a 404; the API and files keep JSON problems); `SpaController` forwards the Angular router's addresses (`/org/**` (the claim page included), `/not-found`, `/platform`, `/account`, `/join`, `/join/*`, `/sign-in`, `/help`, `/legal`, `/privacy`, `/cookies`, `/terms`) to `index.html` ; `StaticAssetCaching` lets browsers and Cloudflare keep the build's hashed scripts, stylesheets and fonts for a year, while `index.html` and the translations stay uncached |
+| `system` | `/api/version` (the build's version, shown in the footer); `UnknownPageResolver` (a browser on an address nobody serves gets the app's Not found page with a 404; the API and files keep JSON problems); `SpaController` forwards the Angular router's addresses (`/org/**` (the claim page included), `/not-found`, `/platform`, `/platform/bug-reports`, `/report-a-bug`, `/account`, `/join`, `/join/*`, `/sign-in`, `/help`, `/legal`, `/privacy`, `/cookies`, `/terms`) to `index.html` ; `StaticAssetCaching` lets browsers and Cloudflare keep the build's hashed scripts, stylesheets and fonts for a year, while `index.html` and the translations stay uncached |
 
 ## API
 
@@ -143,6 +146,7 @@ flowchart LR
         mm["/api/orgs/{slug}/me/matches: GET; /matches/{id}/attendance: PUT"]
         nt["/api/me/notifications: GET; /read: POST"]
         pl["/api/platform/organizations: GET; /{slug}/status: PUT; /{slug}: DELETE; /{slug}/players/{id}: DELETE (platform admins)"]
+        bug["/api/bug-reports: POST, 5 an hour; /api/platform/bug-reports: GET, /{id}: DELETE (platform admins)"]
     end
     jv["/api/invites/{code}: GET, public, 10 a minute"]
     subgraph admin["Admin: /api/orgs/{slug}/admin"]
@@ -171,6 +175,7 @@ flowchart LR
     cl & cq --> ClaimService
     mm & sch --> RosterService
     pl --> PlatformService
+    bug --> BugReportService
     tm --> TeamService
     jv & acc --> JoinService
     ap --> PlayerAdminService
@@ -188,12 +193,13 @@ organization_invites and organization_logos), `V2026_11_18_1__drop_avatar_url.sq
 picture isn't kept: data minimisation), `V2026_11_19_1__weighted_scoring.sql`,
 `V2026_11_19_2__social_links.sql` (six `*_url` columns on organizations, https only),
 `V2026_11_20_1__player_claims.sql` (player_claims, one waiting per member, with the same policy),
-`V2026_11_20_2__expected_email.sql` (players.expected_email, once per organisation), `V2026_11_20_3__account_identity.sql` (app_users.riot_id and discord_username, filled from each linked account's first profile), `V2026_11_20_4__rank_colours.sql` (a colour per Valorant tier, for ranks that had none), `V2026_11_20_5__jpeg_logos.sql` (organization_logos also takes image/jpeg), `V2026_11_20_6__sessions.sql` (spring_session and spring_session_attributes, Spring Session's own schema), `V2026_11_20_7__season_sign_ups.sql` (seasons.signup_open; season_registrations, with the same policy; dropped by `V2026_11_23_1__drop_season_sign_ups.sql` once sign-ups were replaced by answering each match), `V2026_11_22_1__match_schedule.sql` (matches' start time, place, reply-by date, places, lock and status; match_attendance, with the same policy), `V2026_11_22_2__waiting_list_moves.sql` (matches.auto_promote), `V2026_11_22_3__notices.sql` (notifications, with the same policy; matches.reminded_at), `V2026_11_23_1__drop_season_sign_ups.sql` (drops season_registrations and seasons.signup_open).
+`V2026_11_20_2__expected_email.sql` (players.expected_email, once per organisation), `V2026_11_20_3__account_identity.sql` (app_users.riot_id and discord_username, filled from each linked account's first profile), `V2026_11_20_4__rank_colours.sql` (a colour per Valorant tier, for ranks that had none), `V2026_11_20_5__jpeg_logos.sql` (organization_logos also takes image/jpeg), `V2026_11_20_6__sessions.sql` (spring_session and spring_session_attributes, Spring Session's own schema), `V2026_11_20_7__season_sign_ups.sql` (seasons.signup_open; season_registrations, with the same policy; dropped by `V2026_11_23_1__drop_season_sign_ups.sql` once sign-ups were replaced by answering each match), `V2026_11_22_1__match_schedule.sql` (matches' start time, place, reply-by date, places, lock and status; match_attendance, with the same policy), `V2026_11_22_2__waiting_list_moves.sql` (matches.auto_promote), `V2026_11_22_3__notices.sql` (notifications, with the same policy; matches.reminded_at), `V2026_11_23_1__drop_season_sign_ups.sql` (drops season_registrations and seasons.signup_open), `V2026_12_02_1__bug_reports.sql` (bug_reports, deleted with the account that sent them; no organisation, so no policy).
 
 ```mermaid
 erDiagram
     organizations ||--o{ organization_members : has
     app_users ||--o{ organization_members : is
+    app_users ||--o{ bug_reports : sends
     organizations ||--o{ organization_invites : sends
     organizations ||--o| organization_logos : shows
     spring_session ||--o{ spring_session_attributes : holds
@@ -230,11 +236,15 @@ planned.
 flowchart TD
     app[App<br/>starts ThemeService, LanguageService, SessionService] --> routes[app.routes.ts]
     routes -->|"/org/:slug, organizationResolver"| shell[OrgShell<br/>accent, language, title, season]
-    routes -->|"/, /account, /platform, /sign-in, /help, /join, /join/:code, /legal, /privacy, /cookies, /terms, /not-found, **"| platform[PlatformShell<br/>platform name and red]
+    routes -->|"/, /account, /platform, /platform/bug-reports, /report-a-bug, /sign-in, /help, /join, /join/:code, /legal, /privacy, /cookies, /terms, /not-found, **"| platform[PlatformShell<br/>platform name and red]
     platform --> home[HomePage /<br/>what it does, create an organisation, the featured one]
     home -->|"GET /api/featured, POST /api/orgs"| foundApi["/api/featured, /api/orgs"]
     platform --> padmin[PlatformPage /platform, platformGuard<br/>counts, search, every organisation, suspend or reactivate, delete (asking again when not empty)]
     padmin -->|"GET, PUT …/status, DELETE"| platformApi["/api/platform/organizations"]
+    padmin --> bugs[BugReportsPage /platform/bug-reports, platformGuard<br/>every report, newest first, with who, page, version and browser; delete once dealt with]
+    bugs -->|"GET, DELETE"| bugApi["/api/platform/bug-reports"]
+    platform --> report[ReportBugPage /report-a-bug, accountGuard<br/>what went wrong, sent with the page it came from]
+    report -->|POST| sendBugApi["/api/bug-reports"]
     platform --> acct[AccountPage /account, accountGuard<br/>profile, Riot ID and Discord for every organisation, sign out, organisations and leaving, deleting the account]
     acct -->|"PUT /api/me/identity, DELETE /api/me, DELETE …/membership"| accountApi["/api/me, /api/orgs/{slug}/membership"]
     platform --> si[SignInPage<br/>Google, your organisations, sign out, create one]
@@ -243,7 +253,7 @@ flowchart TD
     platform --> nf[NotFoundPage<br/>or, for its members, 'this organisation is suspended']
     platform --> join[JoinPage /join/:code<br/>what the code is for, sign in with the invited account, accept; or type a code]
     shell --> header[SiteHeader<br/>skip link; one top row on every page: the platform's mark and name, the organisation as a breadcrumb switching to the others one joined (or My organisations), online count, season, one EN / FR button, a light/dark pill switch, a notices bell with the unread count opening NoticesPanel over the page (every organisation's notices, newest first, each linking to its page; opening it marks them read), Sign in or the account menu (Your account, Platform admin, Sign out); inside an organisation a second row of tabs keeping ?season= (My matches for members; Scores, Schedule, Seasons, Scoring, Players, Members, Claims and Branding on admin pages) and a Site | Admin switch for admins; on a phone the tabs, the season, language and theme go in a menu]
-    shell --> footer[SiteFooter<br/>org name and its social links; credit, Help and the legal pages, GitHub, Contact and the version running (from /api/version, linked to its release notes) on three centred lines]
+    shell --> footer[SiteFooter<br/>org name and its social links; credit, Help, Report a bug (saying from which page) and the legal pages, GitHub, Contact and the version running (from /api/version, linked to its release notes) on three centred lines]
     platform --> header
     platform --> footer
     shell -->|"organisation, ?season="| current[CurrentSeason]
@@ -312,6 +322,7 @@ flowchart TD
 | `results/` | The public results: `api.ts` (the API's shapes), `CurrentSeason` (the organisation's seasons, newest first, the one picked with `?season=`, `reload()` after an admin change, `adminApi` (the admin pages' API address), `show()` for the organisation after Branding saves it; its seasons are fetched by slug only; `seasonsResolver` passes the slug from the address so they load alongside the organisation, not after it), `stats.ts` (stat columns with K, D and A folded into KDA, decimals, the points formula without bonuses nobody can win, Riot ID name and tag), `StandingsTable` (a season's or a match's averages or totals, or one game's lines), `leaderboard/`, `matches/` (`MatchesPage`), `players/` (`PlayersPage`; `players-list.ts`: cards, search, sorts, tiers), `player/` (`PlayerPage`, `barsOf`, `kdaOf`), `match/` (`MatchPage`, `match-stats.ts`: a game's lines as standings, the stat leaders) |
 | `admin/` | `adminGuard`, `api.ts` (the admin API's shapes), `players/` (`PlayersAdminPage`: aliases typed as one line, a previous Riot ID keeps its kind), `action.ts` (`AdminAction`: one change at a time, then a status line), `seasons/` (`SeasonsAdminPage`, `problemOf` checking details as the API does), `scoring/` (`ScoringAdminPage`: the rules as typed, `problemOf` and `inputOf`, `previewOf` for the formula, `newBonusProblem` and `newBonusInput`; locked for a finished season), `members/` (`MembersAdminPage`, the invite message to copy), `claims/` (`ClaimsAdminPage`), `schedule/` (`ScheduleAdminPage`, `planProblem`, `planInput`), `roster/` (`RosterAdminPage`, `availableMatching`, `MOVES`), `branding/` (`BrandingAdminPage`, `problemOf` and `linkAllowed` checking as the API does), `scores/` (`ScoresAdminPage`; `scores-form.ts`: lines as typed, stat boxes parsed with a decimal comma, an empty place taken from the line's number, the request) |
 | `home/` | `HomePage` (the form kept in session storage across Google sign-in), `slugFrom`, `foundingProblem` |
+| `bug-reports/` | `ReportBugPage` (Report a bug), `BugReportsPage` (the platform admin's list), `api.ts` (`BugReport`, `reportedPage`: only an address on this site) |
 | `platform/` | `PlatformPage`, `platformGuard` (platform admins only; others see Not found), `matching` (search by name, address or owner's email) |
 | `account/` | `AccountPage` (Riot ID and Discord for every organisation, typing DELETE to delete), `accountGuard` (signed in only) |
 | `claim/` | `ClaimPage` (claim a profile, or create one), `api.ts` (claims' shapes, `matchingPlayers`) |

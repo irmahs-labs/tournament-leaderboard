@@ -23,6 +23,9 @@
       </p>
       <nav class="links" [attr.aria-label]="t('footer.legalLabel')">
         <a routerLink="/help">{{ t("footer.help") }}</a>
+        <a routerLink="/report-a-bug" [queryParams]="reportFrom()"
+          >{{ t("footer.reportBug") }}</a
+        >
         @for (page of legalPages; track page) {
         <a [routerLink]="['/', page]">{{ t("footer.legal." + page) }}</a>
         }

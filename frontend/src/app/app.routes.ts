@@ -121,6 +121,18 @@ export const routes: Routes = [
         path: "platform",
       },
       {
+        canActivate: [platformGuard],
+        loadComponent: () =>
+          import("./bug-reports/bug-reports").then((m) => m.BugReportsPage),
+        path: "platform/bug-reports",
+      },
+      {
+        canActivate: [accountGuard],
+        loadComponent: () =>
+          import("./bug-reports/report-bug").then((m) => m.ReportBugPage),
+        path: "report-a-bug",
+      },
+      {
         canActivate: [accountGuard],
         loadComponent: () =>
           import("./account/account").then((m) => m.AccountPage),

@@ -20,7 +20,8 @@
       "tiktok": "TikTok",
       "website": "Website"
     },
-    "help": "Help"
+    "help": "Help",
+    "reportBug": "Report a bug"
   },
   "header": {
     "signIn": "Sign in",
@@ -705,6 +706,39 @@
     "deleteMismatch": "That isn't “{{name}}”: nothing was deleted.",
     "deleted": "{{name}} is deleted.",
     "deleteNotEmpty": "{{name}} isn't empty: {{games}} games saved, {{admins}} admins. Its results, players, seasons and members are deleted with it, for everyone. Are you sure?"
+  },
+  "bugReport": {
+    "title": "Report a bug",
+    "lede": "Something broken or not doing what you expected? Tell us, and we'll look into it.",
+    "what": "What went wrong",
+    "messageLabel": "Your message",
+    "messageHint": "What you did, what you expected, and what happened instead.",
+    "sentWithPage": "Sent with your account, the page you were on ({{page}}), the app's version and your browser.",
+    "sentWith": "Sent with your account, the app's version and your browser.",
+    "privacy": "How we use it",
+    "send": "Send the report",
+    "empty": "Say what went wrong first.",
+    "thanks": "Thanks! Your report is sent.",
+    "tooMany": "You've sent 5 reports this hour. Try again later.",
+    "failed": "That didn't work. Try again.",
+    "back": "Back to the page",
+    "home": "Back to the home page"
+  },
+  "bugReports": {
+    "title": "Bug reports",
+    "lede": "What people reported from the footer, newest first. Delete each one once it's dealt with.",
+    "toPlatform": "Back to the organisations",
+    "loading": "Loading the reports…",
+    "loadFailed": "The reports couldn't be loaded. Try again in a moment.",
+    "none": "No bug reports. All quiet.",
+    "gone": "Deleted account",
+    "page": "Page",
+    "version": "Version",
+    "browser": "Browser",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this report? This can't be undone.",
+    "deleted": "The report is deleted.",
+    "failed": "That didn't work. Try again."
   },
   "account": {
     "eyebrow": "Signed in with Google",

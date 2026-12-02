@@ -137,12 +137,16 @@ describe("the footer", () => {
 
     expect(texts(footer ?? page, "a")).toStrictEqual([
       "Help",
+      "Report a bug",
       "Legal notice",
       "Privacy",
       "Cookies",
       "Terms of use",
     ]);
     expect(footer?.getAttribute("aria-label")).toBe("Legal");
+    expect(footer?.querySelectorAll("a")[1]?.getAttribute("href")).toBe(
+      "/report-a-bug?from=%2Forg%2Falsace-arena"
+    );
   });
 
   it("links to the organisation's social pages that are set, in a new tab", async () => {

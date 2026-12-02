@@ -18,6 +18,8 @@ public class SpaController {
         "/org/*/**",
         "/not-found",
         "/platform",
+        "/platform/bug-reports",
+        "/report-a-bug",
         "/account",
         "/join",
         "/join/*",

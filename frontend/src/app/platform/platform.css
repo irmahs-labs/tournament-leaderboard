@@ -283,3 +283,8 @@ p {
     justify-content: flex-end;
   }
 }
+
+/* The link to the Bug reports screen, under the introduction. */
+.to-reports {
+  align-self: flex-start;
+}
