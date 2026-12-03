@@ -25,6 +25,52 @@
   text-decoration: none;
 }
 
+/* A number column's heading sorts the table by it; its arrow shows on the column picked. */
+.sort {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.sort:hover {
+  color: var(--text);
+}
+
+.sort.on {
+  color: var(--accent-text);
+}
+
+.sort::after {
+  content: "▼";
+  font-size: 9px;
+  opacity: 0;
+}
+
+.sort.up::after {
+  content: "▲";
+}
+
+.sort:hover::after {
+  opacity: 0.5;
+}
+
+.sort.on::after {
+  opacity: 1;
+}
+
+.sort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .table td {
   padding: 12px 12px;
   border-bottom: 1px solid var(--row-line);
