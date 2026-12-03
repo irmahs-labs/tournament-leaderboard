@@ -76,7 +76,7 @@
       "finished": "Season finished"
     },
     "standings": "Standings",
-    "sorted": "Sorted by total points",
+    "sorted": "Click a column heading to sort by it.",
     "how": "How points are counted",
     "perBonus": "{{points}} per bonus",
     "perWin": "{{points}} per win",

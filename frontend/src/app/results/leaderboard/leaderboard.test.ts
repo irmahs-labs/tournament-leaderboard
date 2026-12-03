@@ -24,6 +24,10 @@ import type { Season } from "../api";
 
 const API = `/api/orgs/${ALSACE.slug}`;
 
+/** The players in the standings, in the order shown. */
+const players = (page: HTMLElement): (string | undefined)[] =>
+  texts(page, "tbody tr td:nth-child(3)");
+
 describe("the season leaderboard", () => {
   let http: HttpTestingController;
   let harness: RouterTestingHarness;
@@ -157,6 +161,70 @@ describe("the season leaderboard", () => {
     ]);
     // Wren recorded no plants.
     expect(texts(page, "tbody tr:nth-child(2) td")[6]).toBe("–");
+  });
+
+  /** Clicks a column's heading, found by its text. */
+  const sortBy = (page: HTMLElement, heading: string): void => {
+    const button = [
+      ...page.querySelectorAll<HTMLButtonElement>("thead button.sort"),
+    ].find((each) => text(each) === heading);
+
+    button?.click();
+    harness.detectChanges();
+  };
+
+  it("is sorted by total points to begin with", async () => {
+    const page = await open();
+
+    expect(players(page)).toStrictEqual(["Kestrel#EUW", "Wren#EUW"]);
+    expect(text(page.querySelector("th[aria-sort=descending]"))).toBe("Total");
+  });
+
+  it("sorts by a column, the highest first, then the lowest when clicked again", async () => {
+    const page = await open();
+
+    sortBy(page, "Avg KDA");
+
+    expect(players(page)).toStrictEqual(["Wren#EUW", "Kestrel#EUW"]);
+    // The place stays the player's place in the standings.
+    expect(texts(page, "tbody tr td:first-child")).toStrictEqual(["2", "1"]);
+    expect(texts(page, "th[aria-sort=descending]")).toStrictEqual(["Avg KDA"]);
+
+    sortBy(page, "Avg KDA");
+
+    expect(players(page)).toStrictEqual(["Kestrel#EUW", "Wren#EUW"]);
+    expect(texts(page, "th[aria-sort]")).toStrictEqual(["Avg KDA"]);
+  });
+
+  it("highlights the player at the top of the column picked", async () => {
+    const page = await open();
+
+    sortBy(page, "Avg KDA");
+
+    expect(text(page.querySelector("tr.leader td:nth-child(3)"))).toBe(
+      "Wren#EUW"
+    );
+  });
+
+  it("keeps players without a value last, whichever way it sorts", async () => {
+    const page = await open();
+
+    sortBy(page, "Avg Plants");
+    expect(players(page)).toStrictEqual(["Kestrel#EUW", "Wren#EUW"]);
+
+    sortBy(page, "Avg Plants");
+    expect(players(page)).toStrictEqual(["Kestrel#EUW", "Wren#EUW"]);
+  });
+
+  it("sorts by games and wins too", async () => {
+    const page = await open();
+
+    sortBy(page, "Wins");
+    sortBy(page, "Wins");
+    expect(players(page)).toStrictEqual(["Wren#EUW", "Kestrel#EUW"]);
+
+    sortBy(page, "Games");
+    expect(players(page)).toStrictEqual(["Kestrel#EUW", "Wren#EUW"]);
   });
 
   it("explains how the season counts points", async () => {

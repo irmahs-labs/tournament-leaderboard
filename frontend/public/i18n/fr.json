@@ -76,7 +76,7 @@
       "finished": "Saison terminée"
     },
     "standings": "Classement",
-    "sorted": "Trié par total de points",
+    "sorted": "Cliquez sur l’en-tête d’une colonne pour trier.",
     "how": "Comment les points sont comptés",
     "perBonus": "{{points}} par bonus",
     "perWin": "{{points}} par victoire",
