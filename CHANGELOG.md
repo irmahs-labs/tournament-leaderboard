@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.2.0...v1.3.0) (2026-12-04)
+
+
+### Features
+
+* sort the standings by any number column ([#107](https://github.com/irmahs-labs/tournament-leaderboard/issues/107)) ([e8da1f4](https://github.com/irmahs-labs/tournament-leaderboard/commit/e8da1f46e6c49d085d9ac6353404ad1ab9a8b8ed))
+
+
+### Fixes
+
+* ignore a session cookie that isn't ours instead of failing every page ([#110](https://github.com/irmahs-labs/tournament-leaderboard/issues/110)) ([b0088cc](https://github.com/irmahs-labs/tournament-leaderboard/commit/b0088ccd66a7c8f574e6cd3b5144b899f0e29ec4))
+* say a game is saved after saving it a second time ([#109](https://github.com/irmahs-labs/tournament-leaderboard/issues/109)) ([1064a71](https://github.com/irmahs-labs/tournament-leaderboard/commit/1064a7114770fe11f7d44c907bff9c0dceda28a1))
+
 ## [1.2.0](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.1.0...v1.2.0) (2026-12-02)
 
 
