@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import dev.irmahs.leaderboard.accounts.AccountService;
 import dev.irmahs.leaderboard.accounts.GoogleProfile;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -97,6 +98,24 @@ class SessionsIT {
         assertThat(session).isNotNull();
         assertThat((Object) session.getAttribute(StoredSignIn.CONTEXT)).isNull();
         assertThat(mvc.get().uri("/api/me").cookie(StoredSignIn.cookie(id))).hasStatus(401);
+    }
+
+    @Test
+    void aSessionCookieThatIsntOursIsIgnoredInsteadOfFailing() {
+        // Base64 for zero bytes: Postgres refused it in the session lookup, and every page was a 500.
+        Cookie foreign = new Cookie("JSESSIONID", "AAAAAAAA");
+
+        assertThat(mvc.get().uri("/api/me").cookie(foreign)).hasStatus(401);
+        assertThat(mvc.get().uri("/api/version").cookie(foreign)).hasStatusOk();
+    }
+
+    @Test
+    void ourSessionCookieStillSignsInNextToAForeignOne() {
+        accounts.signIn(new GoogleProfile("sessions-4", "sessions-4@example.com", "Kestrel"));
+        String id = StoredSignIn.save(sessions, "sessions-4");
+
+        assertThat(mvc.get().uri("/api/me").cookie(new Cookie("JSESSIONID", "AAAAAAAA"), StoredSignIn.cookie(id)))
+                .hasStatusOk();
     }
 
     @Test
