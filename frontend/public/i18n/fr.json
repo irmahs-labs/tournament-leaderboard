@@ -315,7 +315,7 @@
     "discard": "Quitter cette partie ? Ses modifications non enregistrées seront perdues.",
     "saved": "Partie {{game}} du match {{match}} enregistrée. Le classement est à jour.",
     "cleared": "Les scores de la partie ont été supprimés.",
-    "checked": "Bonus vérifiés. Ils sont conservés à l’enregistrement.",
+    "checked": "Bonus vérifiés !",
     "empty": "Choisissez au moins un joueur avant d’enregistrer.",
     "twice": "Ligne {{row}} : ce joueur est déjà sur une autre ligne.",
     "invalid": "Ligne {{row}} : {{stat}} n’est pas un nombre valide.",

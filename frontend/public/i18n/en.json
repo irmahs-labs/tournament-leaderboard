@@ -315,7 +315,7 @@
     "discard": "Leave this game? Its unsaved changes will be lost.",
     "saved": "Game {{game}} of match {{match}} saved. The leaderboard is up to date.",
     "cleared": "The game’s scores were removed.",
-    "checked": "Bonuses checked. They are kept when you save.",
+    "checked": "Bonuses checked!",
     "empty": "Pick at least one player before saving.",
     "twice": "Line {{row}}: this player is already on another line.",
     "invalid": "Line {{row}}: {{stat}} isn’t a valid number.",

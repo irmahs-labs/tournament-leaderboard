@@ -214,7 +214,7 @@ export class ScoresAdminPage {
     this.loaded.hasValue() ? (this.loaded.value().matchDate ?? "") : ""
   );
 
-  /** Whether the form has changes that aren't saved. Clears whenever a game loads. */
+  /** Whether the form has changes that aren't saved. Clears whenever a game loads or saves. */
   protected readonly dirty = linkedSignal(() => {
     // Read so that each game loaded starts clean; value() would throw on an error.
     this.loaded.status();
@@ -455,6 +455,8 @@ export class ScoresAdminPage {
       );
 
       this.loaded.set(saved);
+      // loaded.set() leaves the status "local" from the second save on, so dirty wouldn't reset.
+      this.dirty.set(false);
       // Keeps this game on screen: without it, the reloaded matches would move on to the next one.
       await this.#router.navigate([], {
         queryParams: { game: saved.gameNumber, match: saved.matchNumber },

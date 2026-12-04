@@ -359,6 +359,25 @@ describe("Enter scores", () => {
     await reply(`${ORG}/admin/players`, PLAYERS);
   });
 
+  it("says a saved game is saved, the second time it's saved too", async () => {
+    await open("/org/alsace-arena/admin/scores?match=1&game=1", SAVED);
+
+    const saveAgain = async (kills: string): Promise<void> => {
+      type(0, "Kills", kills);
+      button("Save game 1")?.click();
+      http.expectOne((each) => each.method === "PUT").flush(SAVED);
+      await reply(`${ORG}/seasons/3/matches`, MATCH_CARDS);
+      await reply(`${ORG}/admin/players`, PLAYERS);
+      harness.detectChanges();
+    };
+
+    await saveAgain("21");
+    expect(text(page.querySelector(".state"))).toBe("Saved");
+
+    await saveAgain("22");
+    expect(text(page.querySelector(".state"))).toBe("Saved");
+  });
+
   it("shows a saved game, and clears it after asking", async () => {
     await open("/org/alsace-arena/admin/scores?match=1&game=1", SAVED);
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
