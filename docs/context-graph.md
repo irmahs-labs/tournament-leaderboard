@@ -4,7 +4,7 @@ A map of the rewrite: what each part is, what it depends on, and what's built so
 current: any pull request that adds, removes or reconnects a package, endpoint, table, screen,
 workflow or phase updates this file in the same pull request.
 
-Last updated: 2026-12-04, with the standings sorted by any number column, and session cookies that aren't ours ignored.
+Last updated: 2026-12-17, with the API described in OpenAPI.
 
 ## System
 
@@ -91,7 +91,11 @@ flowchart LR
     organizations --> events
     presence
     system
+    openapi
 ```
+
+Packages whose endpoints have refusals of their own also import `openapi`, for `@Refuses`; those
+arrows are left out.
 
 | Package | Holds |
 |---|---|
@@ -115,6 +119,7 @@ flowchart LR
 | `notices` | `NoticeStore` (notifications, through JDBC: a jsonb of details), `NoticeKind`, `NoticeService` (turns events into notices for the players linked to an account, or the admins but not the one who made the change; a match change waits 10 minutes and replaces one not shown yet, so a planned then moved match is one notice; read notices are forgotten after 90 days), `NoticeController` (`GET /api/me/notifications`, the latest 50 and the unread count; `POST /api/me/notifications/read`) |
 | `team` | `Invite` (organization_invites; only a hash of the code), `InviteCodes` (8 characters without look-alikes, SHA-256), `TeamService` (the Members screen: roles, removal, ownership (handed on by the owner, or by a platform admin, also for an organisation without one), admin invites), `JoinService` (what a code is for; using it, its row locked), `MembershipController` (leaving an organisation, never as its owner), `CodeLookupLimit` (10 lookups a minute per address, from `ClientAddress`, in memory) |
 | `presence` | `OnlineCount` (open pages, in memory only; changes sent at most once a second, a heartbeat every 25 s), `GET /api/online` as server-sent events |
+| `openapi` | `OpenApiConfig` (the API described in OpenAPI 3.1 by springdoc, from the controllers and, through therapi, their Javadoc: a method's first sentence is its summary, `@param` describes a parameter or a record's field; adds what endpoints share: sign-in and CSRF, common refusals, tags, `/api/logout`), `@Refuses` (a refusal particular to one endpoint). `OpenApiIT` fails when an endpoint or parameter isn't described, or the description is wrong about who needs to sign in |
 | `system` | `/api/version` (the build's version, shown in the footer); `UnknownPageResolver` (a browser on an address nobody serves gets the app's Not found page with a 404; the API and files keep JSON problems); `SpaController` forwards the Angular router's addresses (`/org/**` (the claim page included), `/not-found`, `/platform`, `/platform/bug-reports`, `/report-a-bug`, `/account`, `/join`, `/join/*`, `/sign-in`, `/help`, `/legal`, `/privacy`, `/cookies`, `/terms`) to `index.html` ; `StaticAssetCaching` lets browsers and Cloudflare keep the build's hashed scripts, stylesheets and fonts for a year, while `index.html` and the translations stay uncached |
 
 ## API
@@ -125,6 +130,7 @@ Admin routes need `@orgAccess.isAdmin(#slug, authentication)` and a CSRF token o
 flowchart LR
     subgraph public[Public GET]
         v["/api/version"]
+        oa["/api/openapi, /api/openapi.yaml: this API in OpenAPI"]
         on["/api/online (event stream)"]
         r["/api/ranks"]
         fe["/api/featured: the most recently active organisation, 204 before any game"]
@@ -162,6 +168,7 @@ flowchart LR
         sch["seasons/{n}/schedule: GET; /schedule/{m}: PUT; matches/{id}/roster: GET, PUT and DELETE /{player}; /waiting: PUT (order); /remind: POST; /lock: POST, DELETE"]
     end
     r --> ranks
+    oa --> openapi
     on --> presence
     o & lo & br --> BrandingService
     sl & sr --> SeasonService

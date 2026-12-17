@@ -1,5 +1,6 @@
 package dev.irmahs.leaderboard.system;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Instant;
 import java.util.Optional;
 import org.springframework.boot.info.BuildProperties;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
  * to reload.
  */
 @RestController
+@Tag(name = "App")
 public class VersionController {
 
     /** Version reported when the build didn't produce build-info, such as some IDE runs. */
@@ -24,6 +26,7 @@ public class VersionController {
                 .orElse(new VersionInfo(UNKNOWN, null));
     }
 
+    /** The version of the app that's running, and when it was built. */
     @GetMapping("/api/version")
     public VersionInfo version() {
         return info;

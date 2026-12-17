@@ -1,7 +1,9 @@
 package dev.irmahs.leaderboard.players;
 
+import dev.irmahs.leaderboard.openapi.Refuses;
 import dev.irmahs.leaderboard.players.PlayerAdminService.PlayerInput;
 import dev.irmahs.leaderboard.players.PlayerAdminService.PlayerView;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** The admin Players screen. Admins of the organisation only. */
 @RestController
+@Tag(name = "Players (admin)")
 @RequestMapping("/api/orgs/{slug}/admin/players")
 @PreAuthorize("@orgAccess.isAdmin(#slug, authentication)")
 public class PlayerAdminController {
@@ -28,18 +31,34 @@ public class PlayerAdminController {
         this.players = players;
     }
 
+    /**
+     * The organisation's players, with the details only admins see.
+     *
+     * @param q part of a Riot ID or another name; everyone when left out
+     */
     @GetMapping
     public List<PlayerView> search(@PathVariable String slug, @RequestParam(required = false) String q) {
         return players.search(slug, q);
     }
 
+    /** Adds a player. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @Refuses(status = 409, when = "The Riot ID is taken, or another player already waits for the Google email")
     public PlayerView add(@PathVariable String slug, @RequestBody PlayerInput input) {
         return players.add(slug, input);
     }
 
+    /**
+     * Changes a player's details. A new Riot ID keeps the old one as an alias.
+     *
+     * @param id the player's id
+     */
     @PutMapping("/{id}")
+    @Refuses(
+            status = 409,
+            when =
+                    "The Riot ID is taken, another player already waits for the Google email, or the player is linked to an account, which keeps its own Riot ID and Discord")
     public PlayerView edit(@PathVariable String slug, @PathVariable UUID id, @RequestBody PlayerInput input) {
         return players.edit(slug, id, input);
     }

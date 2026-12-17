@@ -436,6 +436,12 @@ public class ClaimService {
             boolean own,
             ClaimView claim) {}
 
+    /**
+     * A claim to send.
+     *
+     * @param playerId the player they say they are
+     * @param note for the admins, 200 characters at most; empty for none
+     */
     public record NewClaim(UUID playerId, String note) {}
 
     /** The Riot ID and Discord of a new profile; left out when the account already has them. */

@@ -19,8 +19,8 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
  * in a cookie (see {@link SessionConfig}).
  *
  * <ul>
- *   <li>Public: the result pages' API, the version and the health check. Nobody needs to sign
- *       in to read results.
+ *   <li>Public: the result pages' API, the version, the API's OpenAPI description and the health
+ *       check. Nobody needs to sign in to read results.
  *   <li>Every other /api address needs someone signed in, and answers 401 otherwise. An
  *       organisation's /admin addresses also need its admin: see {@link OrgAccess}.
  *   <li>Signing in starts at /oauth2/authorization/google and ends on the Angular /sign-in page;
@@ -53,6 +53,8 @@ class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/version",
+                                "/api/openapi",
+                                "/api/openapi.yaml",
                                 "/api/online",
                                 "/api/ranks",
                                 "/api/featured",

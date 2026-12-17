@@ -65,6 +65,18 @@
       <artifactId>postgresql</artifactId>
       <scope>runtime</scope>
     </dependency>
+    <!-- Describes the API in OpenAPI, at /api/openapi, from the controllers and their Javadoc. -->
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+      <version>${springdoc.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.github.therapi</groupId>
+      <artifactId>therapi-runtime-javadoc</artifactId>
+      <version>${therapi-runtime-javadoc.version}</version>
+    </dependency>
+
     <!-- Starts compose.yaml's Postgres on `mvn spring-boot:run`; left out of the packaged jar. -->
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -107,6 +119,20 @@
   <build>
     <finalName>tournament-leaderboard</finalName>
     <plugins>
+      <!-- Keeps the Javadoc in the classes, for springdoc to read. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <annotationProcessorPaths>
+            <path>
+              <groupId>com.github.therapi</groupId>
+              <artifactId>therapi-runtime-javadoc-scribe</artifactId>
+              <version>${therapi-runtime-javadoc.version}</version>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
