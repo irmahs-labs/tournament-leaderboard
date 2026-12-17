@@ -25,6 +25,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -200,8 +201,8 @@ class OpenApiConfig {
 
     /** The rest of the Javadoc: springdoc repeats its first sentence, already the summary. */
     private static String afterSummary(Operation operation, boolean admin) {
-        String text = operation.getDescription() == null ? "" : tidy(operation.getDescription());
-        String summary = operation.getSummary() == null ? "" : operation.getSummary();
+        String text = Objects.requireNonNullElse(tidy(operation.getDescription()), "");
+        String summary = Objects.requireNonNullElse(operation.getSummary(), "");
         String rest =
                 text.startsWith(summary) ? text.substring(summary.length()).strip() : text;
         String whole = admin ? (rest + " For the organisation's admins and platform admins.").strip() : rest;
