@@ -275,6 +275,10 @@ public class TeamService {
 
     public record TeamView(List<MemberView> members, List<InviteView> invites) {}
 
+    /**
+     * @param email the Google account to invite
+     * @param expiresInMinutes 30, 60, 720, 1440 or 2880
+     */
     public record InviteInput(String email, Integer expiresInMinutes) {}
 
     /**

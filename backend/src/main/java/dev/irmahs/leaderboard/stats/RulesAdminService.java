@@ -311,11 +311,6 @@ public class RulesAdminService {
     public record BonusInput(String code, Integer points, BigDecimal threshold) {}
 
     /**
-     * @param stats the stats to change; the others stay as they are
-     * @param kdaPoints what each game's KDA ratio is worth
-     * @param bonuses the bonuses to change, by code; the others stay as they are
-     */
-    /**
      * A bonus of the admins' own.
      *
      * @param award HIGHEST, LOWEST, AT_LEAST or MANUAL
@@ -324,6 +319,11 @@ public class RulesAdminService {
      */
     public record NewBonusInput(String label, BonusAward award, Stat stat, int points, BigDecimal threshold) {}
 
+    /**
+     * @param stats the stats to change; the others stay as they are
+     * @param kdaPoints what each game's KDA ratio is worth
+     * @param bonuses the bonuses to change, by code; the others stay as they are
+     */
     public record RulesInput(
             List<StatRuleInput> stats, Integer pointsPerWin, BigDecimal kdaPoints, List<BonusInput> bonuses) {}
 }

@@ -81,7 +81,12 @@ public class FoundingService {
         return new Founded(organization.getSlug(), organization.getName());
     }
 
-    /** What the home page's form sends. */
+    /**
+     * What the home page's form sends.
+     *
+     * @param name 1 to 60 characters
+     * @param slug the organisation's address: 3 to 40 lowercase letters, digits and hyphens
+     */
     public record Founding(String name, String slug) {}
 
     /** The new organisation's address and name. */

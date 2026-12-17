@@ -1,5 +1,10 @@
 package dev.irmahs.leaderboard.presence;
 
+import dev.irmahs.leaderboard.openapi.Refuses;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Duration;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,6 +13,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /** The count of open pages shown in every header, as a stream of server-sent events. */
 @RestController
+@Tag(name = "App")
 class OnlineController {
 
     /** Long enough to cost nothing, short enough that no stream is held forever. */
@@ -19,8 +25,16 @@ class OnlineController {
         this.online = online;
     }
 
-    /** {@code event: online} with the number of open pages, on every change. */
+    /**
+     * The number of open pages, as a stream of server-sent events. Each change sends an event named
+     * `online` whose data is the number.
+     */
     @GetMapping(path = "/api/online", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @ApiResponse(
+            responseCode = "200",
+            description = "The stream, closed after 30 minutes: connect again",
+            content = @Content(mediaType = "text/event-stream", schema = @Schema(type = "string")))
+    @Refuses(status = 503, when = "Too many open pages")
     SseEmitter online() {
         return online.join(STREAM_LIFETIME.toMillis());
     }

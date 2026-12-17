@@ -1,6 +1,7 @@
 package dev.irmahs.leaderboard.players;
 
 import dev.irmahs.leaderboard.organizations.OrganizationService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Discord usernames stay with the organisation's admins, as the privacy policy says.
  */
 @RestController
+@Tag(name = "Players")
 public class PlayerController {
 
     private final OrganizationService organizations;
@@ -23,6 +25,7 @@ public class PlayerController {
         this.players = players;
     }
 
+    /** The organisation's players: who they are and their other names. */
     @GetMapping("/api/orgs/{slug}/players")
     @Transactional(readOnly = true)
     public List<PublicPlayer> players(@PathVariable String slug) {

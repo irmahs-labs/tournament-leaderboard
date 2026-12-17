@@ -9,6 +9,8 @@ Valorant and Riot Games are trademarks of Riot Games, Inc.; this site isn't endo
 
 ## Public API (JSON, GET only)
 
+- [OpenAPI description](/api/openapi): every endpoint with its parameters and answers, also as
+  [YAML](/api/openapi.yaml); the ones without `security` are public
 - [Organisation](/api/orgs/alsace-arena): its name and tournament
 - [Seasons](/api/orgs/alsace-arena/seasons): every season and its number
 - Season leaderboard: `/api/orgs/{slug}/seasons/{n}/leaderboard`, every player's points, wins and stats

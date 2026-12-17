@@ -138,5 +138,11 @@ public class IdentityService {
         return name;
     }
 
+    /**
+     * The names shown on every profile linked to the account.
+     *
+     * @param riotId such as Name#TAG, 100 characters at most
+     * @param discordUsername 100 characters at most; empty for none
+     */
     public record IdentityInput(String riotId, String discordUsername) {}
 }

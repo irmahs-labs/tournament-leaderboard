@@ -42,6 +42,10 @@ cd backend && ../mvnw spring-boot:run   # API on :8080, starts Postgres from com
 cd frontend && npm install && npm start # Angular on :4200, /api proxied to :8080
 ```
 
+The API describes itself in OpenAPI 3.1, at
+[`/api/openapi`](https://tournament-leaderboard.irmahs.dev/api/openapi) (JSON) and `/api/openapi.yaml`.
+It's generated from the controllers and their Javadoc, so a new endpoint is described by its Javadoc.
+
 ---
 
 Created and run by [Irma HS](https://irmahs.dev) · tournament-leaderboard@irmahs.dev · [MIT licence](LICENSE)
