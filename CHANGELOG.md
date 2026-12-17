@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.3.0...v1.4.0) (2026-12-17)
+
+
+### Features
+
+* describe the API in OpenAPI, at /api/openapi ([#111](https://github.com/irmahs-labs/tournament-leaderboard/issues/111)) ([92ff8e0](https://github.com/irmahs-labs/tournament-leaderboard/commit/92ff8e02c39324b6c28a5d2e024fafd7cc71f339))
+
 ## [1.3.0](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.2.0...v1.3.0) (2026-12-04)
 
 
