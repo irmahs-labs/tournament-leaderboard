@@ -17,9 +17,9 @@ spring:
     # Within compose.prod.yaml's stop_grace_period.
     timeout-per-shutdown-phase: 20s
   session:
-    # Signed out 30 days after the last request. The cookie lasts as long (SessionConfig), so
-    # closing the browser, or a phone dropping a tab in the background, doesn't sign anyone out.
-    timeout: 30d
+    # A session starts with a Google sign-in, which may never be finished: this is the time to
+    # finish it. Once signed in, it lasts leaderboard.signed-in-for instead (SecurityConfig).
+    timeout: 15m
     jdbc:
       # Flyway makes the tables (V2026_11_20_6__sessions.sql).
       initialize-schema: never
@@ -52,6 +52,9 @@ springdoc:
   default-produces-media-type: application/json
 
 leaderboard:
+  # Signed out this long after the last request. The cookie lasts as long (SessionConfig), so
+  # closing the browser, or a phone dropping a tab in the background, doesn't sign anyone out.
+  signed-in-for: 30d
   access:
     # Google emails, separated by commas. A platform admin can suspend any organisation.
     platform-admins: ${PLATFORM_ADMINS:}

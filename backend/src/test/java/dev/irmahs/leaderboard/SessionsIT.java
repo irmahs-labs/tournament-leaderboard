@@ -6,24 +6,43 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import dev.irmahs.leaderboard.accounts.AccountService;
 import dev.irmahs.leaderboard.accounts.GoogleProfile;
 import jakarta.servlet.http.Cookie;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient;
+import org.springframework.security.oauth2.client.endpoint.OAuth2AuthorizationCodeGrantRequest;
+import org.springframework.security.oauth2.client.registration.ClientRegistration;
+import org.springframework.security.oauth2.core.OAuth2AccessToken;
+import org.springframework.security.oauth2.core.endpoint.OAuth2AccessTokenResponse;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoderFactory;
 import org.springframework.session.Session;
 import org.springframework.session.SessionRepository;
 import org.springframework.session.jdbc.JdbcIndexedSessionRepository;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.web.util.UriUtils;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Sign-in sessions kept in the database, so they outlive a deploy. */
-@SpringBootTest
+/**
+ * Sign-in sessions kept in the database, so they outlive a deploy. Google is replaced by {@link
+ * Google}; without a user-info-uri, the app doesn't ask the real one for the person's details.
+ */
+@SpringBootTest(properties = "spring.security.oauth2.client.provider.google.user-info-uri=")
 @AutoConfigureMockMvc
 @Testcontainers(disabledWithoutDocker = true)
 class SessionsIT {
@@ -43,6 +62,9 @@ class SessionsIT {
 
     @Autowired
     AccountService accounts;
+
+    @Autowired
+    Google google;
 
     @AfterEach
     void forgetSessionsAndAccounts() {
@@ -65,7 +87,76 @@ class SessionsIT {
                 .isEqualTo(1);
         SecurityContext context = sessions.findById(id).getAttribute(StoredSignIn.CONTEXT);
         assertThat(context.getAuthentication().getName()).isEqualTo("sessions-1");
-        assertThat(sessions.findById(id).getMaxInactiveInterval()).hasDays(30);
+    }
+
+    @Test
+    void aSignInNobodyFinishesIsKeptFifteenMinutes() {
+        assertThat(mvc.get().uri("/oauth2/authorization/google")).hasStatus(302);
+
+        assertThat(secondsKept()).isEqualTo(15 * 60);
+    }
+
+    @Test
+    void finishingItKeepsTheSessionThirtyDays() {
+        MvcTestResult start = mvc.get().uri("/oauth2/authorization/google").exchange();
+        Map<String, String> sent = UriComponentsBuilder.fromUriString(
+                        start.getResponse().getRedirectedUrl())
+                .build()
+                .getQueryParams()
+                .toSingleValueMap();
+        google.nonce = sent.get("nonce");
+
+        MvcTestResult back = mvc.get()
+                .uri("/login/oauth2/code/google")
+                .param("code", "code")
+                .param("state", UriUtils.decode(sent.get("state"), StandardCharsets.UTF_8))
+                .cookie(start.getResponse().getCookie("JSESSIONID"))
+                .exchange();
+
+        assertThat(back).hasStatus(302).hasRedirectedUrl("/sign-in");
+        assertThat(secondsKept()).isEqualTo(30 * 24 * 60 * 60);
+        assertThat(mvc.get().uri("/api/me").cookie(back.getResponse().getCookie("JSESSIONID")))
+                .bodyJson()
+                .extractingPath("$.email")
+                .isEqualTo("sessions-5@example.com");
+    }
+
+    /** How long the only session in the database is kept after its last request. */
+    private int secondsKept() {
+        return jdbc.sql("SELECT max_inactive_interval FROM spring_session")
+                .query(Integer.class)
+                .single();
+    }
+
+    /** Answers the app's own calls to Google, once someone comes back from its sign-in page. */
+    @TestConfiguration
+    static class Google {
+
+        /** What the app asked Google to repeat, so an answer can't be used for another sign-in. */
+        String nonce;
+
+        @Bean
+        OAuth2AccessTokenResponseClient<OAuth2AuthorizationCodeGrantRequest> tokens() {
+            return request -> OAuth2AccessTokenResponse.withToken("token")
+                    .tokenType(OAuth2AccessToken.TokenType.BEARER)
+                    .expiresIn(3600)
+                    .scopes(Set.of("openid"))
+                    .additionalParameters(Map.of("id_token", "id-token"))
+                    .build();
+        }
+
+        @Bean
+        JwtDecoderFactory<ClientRegistration> idTokens() {
+            return client -> token -> Jwt.withTokenValue(token)
+                    .header("alg", "none")
+                    .issuedAt(Instant.now())
+                    .expiresAt(Instant.now().plusSeconds(3600))
+                    .subject("sessions-5")
+                    .claim("nonce", nonce)
+                    .claim("email", "sessions-5@example.com")
+                    .claim("email_verified", true)
+                    .build();
+        }
     }
 
     @Test
