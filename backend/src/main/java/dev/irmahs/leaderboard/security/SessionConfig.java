@@ -30,11 +30,11 @@ class SessionConfig {
      * set in production.
      */
     @Bean
-    DefaultCookieSerializerCustomizer sessionCookie(@Value("${spring.session.timeout}") Duration timeout) {
+    DefaultCookieSerializerCustomizer sessionCookie(@Value("${leaderboard.signed-in-for}") Duration signedInFor) {
         return cookie -> {
             cookie.setCookieName("JSESSIONID");
             cookie.setUseHttpOnlyCookie(true);
-            cookie.setCookieMaxAge((int) timeout.toSeconds());
+            cookie.setCookieMaxAge((int) signedInFor.toSeconds());
         };
     }
 

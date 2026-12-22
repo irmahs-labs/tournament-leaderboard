@@ -240,7 +240,7 @@ const EN: Record<LegalPageId, LegalDocument> = {
             ],
             [
               "Every visitor",
-              "Technical data needed to deliver the pages, such as your IP address, handled by the network provider Cloudflare. The server itself keeps no log of visits. To stop abuse, it counts how many requests each IP address made in the last minute, in memory only: the count is never stored and is forgotten after a minute. The header's online count is the number of pages open right now, counted from their open connections and kept only in memory: it identifies no one and nothing is stored.",
+              "Technical data needed to deliver the pages, such as your IP address, handled by the network provider Cloudflare. The server itself keeps no log of visits. To stop abuse, it counts how many requests each IP address made in the last minute, in memory only: the count is never stored and is forgotten after a minute. The header's online count is the number of pages open right now, counted from their open connections. To stop one address using them all up, the server knows which IP address each open page is on, in memory only, until the page closes: nothing is stored.",
               "Delivering the site and protecting it from attacks. Legitimate interest (article 6(1)(f)).",
               "Under Cloudflare's retention rules.",
             ],
@@ -550,7 +550,7 @@ const FR: Record<LegalPageId, LegalDocument> = {
             ],
             [
               "Tout visiteur",
-              "Données techniques nécessaires pour afficher les pages, comme votre adresse IP, traitées par le fournisseur réseau Cloudflare. Le serveur lui-même ne garde aucun journal des visites. Pour empêcher les abus, il compte combien de requêtes chaque adresse IP a faites dans la dernière minute, en mémoire seulement : ce compte n'est jamais enregistré et s'oublie au bout d'une minute. Le nombre de personnes en ligne, dans l'en-tête, compte les pages ouvertes à cet instant d'après leurs connexions ouvertes, en mémoire seulement : il n'identifie personne et rien n'est enregistré.",
+              "Données techniques nécessaires pour afficher les pages, comme votre adresse IP, traitées par le fournisseur réseau Cloudflare. Le serveur lui-même ne garde aucun journal des visites. Pour empêcher les abus, il compte combien de requêtes chaque adresse IP a faites dans la dernière minute, en mémoire seulement : ce compte n'est jamais enregistré et s'oublie au bout d'une minute. Le nombre de personnes en ligne, dans l'en-tête, compte les pages ouvertes à cet instant d'après leurs connexions ouvertes. Pour qu'une seule adresse ne les occupe pas toutes, le serveur sait de quelle adresse IP vient chaque page ouverte, en mémoire seulement, jusqu'à la fermeture de la page : rien n'est enregistré.",
               "Délivrer le site et le protéger des attaques. Intérêt légitime (article 6(1)(f)).",
               "Selon les règles de conservation de Cloudflare.",
             ],
