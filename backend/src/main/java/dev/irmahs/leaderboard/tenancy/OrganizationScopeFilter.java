@@ -1,5 +1,7 @@
 package dev.irmahs.leaderboard.tenancy;
 
+import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+
 import dev.irmahs.leaderboard.organizations.Organization;
 import dev.irmahs.leaderboard.organizations.OrganizationService;
 import jakarta.servlet.FilterChain;
@@ -7,7 +9,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher.MatchResult;
 import org.springframework.stereotype.Component;
@@ -21,8 +22,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 class OrganizationScopeFilter extends OncePerRequestFilter {
 
     /** Matched as the controllers' addresses are, so an encoded one (/%61pi/orgs/…) counts too. */
-    private static final RequestMatcher ORGANIZATION_ADDRESS =
-            PathPatternRequestMatcher.withDefaults().matcher("/api/orgs/{slug}/**");
+    private static final RequestMatcher ORGANIZATION_ADDRESS = pathPattern("/api/orgs/{slug}/**");
 
     private final OrganizationService organizations;
 

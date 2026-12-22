@@ -9,7 +9,7 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -42,16 +42,15 @@ class RequestAddressesIT {
         return http.send(request.build(), BodyHandlers.ofString());
     }
 
+    /** Each address is read by a visitor of its own, so the counts never mix. */
     @ParameterizedTest
-    @ValueSource(strings = {"/api/version", "/%61pi/version", "/api/%76ersion"})
-    void theReadLimitCountsAnAddressHoweverItsWritten(String path) throws Exception {
-        String visitor = "203.0.113." + path.length() + path.indexOf('%');
+    @CsvSource({"/api/version, 203.0.113.1", "/%61pi/version, 203.0.113.2", "/api/%76ersion, 203.0.113.3"})
+    void theReadLimitCountsAnAddressHoweverItsWritten(String path, String visitor) throws Exception {
+        HttpRequest.Builder read = request(path).header("CF-Connecting-IP", visitor);
         for (int i = 0; i < 5; i++) {
-            assertThat(send(request(path).header("CF-Connecting-IP", visitor)).statusCode())
-                    .isEqualTo(200);
+            assertThat(send(read).statusCode()).isEqualTo(200);
         }
-        assertThat(send(request(path).header("CF-Connecting-IP", visitor)).statusCode())
-                .isEqualTo(429);
+        assertThat(send(read).statusCode()).isEqualTo(429);
     }
 
     @Test

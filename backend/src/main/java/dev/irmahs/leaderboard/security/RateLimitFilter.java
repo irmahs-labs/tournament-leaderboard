@@ -1,5 +1,7 @@
 package dev.irmahs.leaderboard.security;
 
+import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,7 +16,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.stereotype.Component;
@@ -35,10 +36,10 @@ class RateLimitFilter extends OncePerRequestFilter {
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS");
 
     /** Matched as Spring matches its own addresses, so an encoded one (/%61pi/…) is limited too. */
-    private static final RequestMatcher API_ADDRESSES = matching("/api/**");
+    private static final RequestMatcher API_ADDRESSES = pathPattern("/api/**");
 
     private static final RequestMatcher SIGN_IN_ADDRESSES =
-            new OrRequestMatcher(matching("/oauth2/authorization/*"), matching("/login/oauth2/code/*"));
+            new OrRequestMatcher(pathPattern("/oauth2/authorization/*"), pathPattern("/login/oauth2/code/*"));
 
     private final RateLimit signIn;
     private final RateLimit writes;
@@ -72,10 +73,6 @@ class RateLimitFilter extends OncePerRequestFilter {
             return;
         }
         chain.doFilter(request, response);
-    }
-
-    private static RequestMatcher matching(String pattern) {
-        return PathPatternRequestMatcher.withDefaults().matcher(pattern);
     }
 
     private RateLimit limitFor(HttpServletRequest request) {
