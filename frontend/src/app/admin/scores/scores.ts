@@ -39,19 +39,11 @@ const positive = (value: string | undefined): number | null => {
   return Number.isInteger(number) && number > 0 ? number : null;
 };
 
-/** The stats typed with decimals. */
-const DECIMAL: ReadonlySet<Stat> = new Set([
-  "ADR",
-  "DAMAGE_DELTA",
-  "KAST_PCT",
-  "HEADSHOT_PCT",
-]);
-
 /** Whether a stat box holds something that isn't a valid value. */
 const isInvalid = (row: Row, stat: Stat): boolean =>
   parseStat(stat, row.stats[stat]) === "invalid";
 
-const hasDecimals = (stat: Stat): boolean => DECIMAL.has(stat);
+const hasDecimals = (stat: Stat): boolean => !isWhole(stat);
 
 /** The numbers 1 to `count`, for a picker. */
 const upTo = (count: number): number[] =>
