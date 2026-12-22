@@ -66,7 +66,8 @@ class PlatformIT {
         em.flush();
         AdminTestSupport.signInEveryone(accounts, em, jdbc, alsace, lyon);
         accounts.signIn(new GoogleProfile("google-platform", "platform@example.com", "Irma"));
-        jdbc.sql("UPDATE organizations SET created_at = :created, last_activity_at = :active WHERE id = :id")
+        jdbc.sql("UPDATE organizations SET created_at = :created, last_activity_at = :active, is_featured = true"
+                        + " WHERE id = :id")
                 .param("created", Timestamp.from(Instant.parse("2026-11-01T10:00:00Z")))
                 .param("active", Timestamp.from(Instant.parse("2026-11-18T20:00:00Z")))
                 .param("id", alsace.getId())
@@ -103,6 +104,30 @@ class PlatformIT {
         assertThat(call(mvc, HttpMethod.GET, API, null, NOBODY)).hasStatus(403);
         assertThat(call(mvc, HttpMethod.PUT, API + "/lyon-game-bar/status", "{\"status\": \"SUSPENDED\"}", ADMIN))
                 .hasStatus(403);
+    }
+
+    @Test
+    void thePlatformAdminChoosesTheOneOnTheHomePage() {
+        assertThat(call(mvc, HttpMethod.PUT, API + "/lyon-game-bar/featured", null, PLATFORM))
+                .hasStatus(204);
+        em.flush();
+        em.clear();
+        assertThat(call(mvc, HttpMethod.GET, "/api/featured", null, null))
+                .bodyJson()
+                .isLenientlyEqualTo("{\"slug\": \"lyon-game-bar\"}");
+        assertThat(call(mvc, HttpMethod.GET, API, null, PLATFORM)).bodyJson().isLenientlyEqualTo("""
+                        [{"slug": "alsace-arena", "featured": false}, {"slug": "lyon-game-bar", "featured": true}]""");
+
+        // Choosing the one already there changes nothing.
+        assertThat(call(mvc, HttpMethod.PUT, API + "/lyon-game-bar/featured", null, PLATFORM))
+                .hasStatus(204);
+        assertThat(call(mvc, HttpMethod.PUT, API + "/nowhere/featured", null, PLATFORM))
+                .hasStatus(404);
+        assertThat(call(mvc, HttpMethod.PUT, API + "/alsace-arena/featured", null, ADMIN))
+                .hasStatus(403);
+        call(mvc, HttpMethod.PUT, API + "/alsace-arena/status", "{\"status\": \"SUSPENDED\"}", PLATFORM);
+        assertThat(call(mvc, HttpMethod.PUT, API + "/alsace-arena/featured", null, PLATFORM))
+                .hasStatus(409);
     }
 
     @Test

@@ -669,7 +669,7 @@
     "navLabel": "Plateforme",
     "eyebrow": "Admin de la plateforme",
     "title": "Organisations",
-    "lede": "Toutes les organisations de Tournament Leaderboard. Seule celle dont la dernière partie enregistrée est la plus récente apparaît sur la page d'accueil.",
+    "lede": "Toutes les organisations de Tournament Leaderboard. Vous choisissez celle de la page d'accueil.",
     "total": "Organisations",
     "active": "Actives",
     "suspendedCount": "Suspendues",
@@ -691,6 +691,8 @@
       "SUSPENDED": "Suspendue"
     },
     "onHomePage": "Sur la page d'accueil",
+    "feature": "Mettre en avant",
+    "nowFeatured": "{{name}} est maintenant sur la page d'accueil.",
     "suspend": "Suspendre",
     "reactivate": "Réactiver",
     "suspendConfirm": "Suspendre {{name}} ? Ses pages et son espace admin répondront Introuvable jusqu'à sa réactivation. Rien n'est supprimé.",

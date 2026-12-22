@@ -15,7 +15,6 @@ interface OrganizationRepository extends JpaRepository<Organization, UUID> {
 
     List<Organization> findAllByOrderByCreatedAtAsc();
 
-    /** The active organisation that saved or cleared a game most recently. */
-    Optional<Organization> findFirstByStatusAndLastActivityAtNotNullOrderByLastActivityAtDesc(
-            OrganizationStatus status);
+    /** The one a platform admin chose for the home page, suspended or not. */
+    Optional<Organization> findByFeaturedTrue();
 }

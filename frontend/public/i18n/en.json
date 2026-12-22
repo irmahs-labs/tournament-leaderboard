@@ -669,7 +669,7 @@
     "navLabel": "Platform",
     "eyebrow": "Platform admin",
     "title": "Organisations",
-    "lede": "Every organisation on Tournament Leaderboard. Only the one with the most recent saved game appears on the home page.",
+    "lede": "Every organisation on Tournament Leaderboard. You choose the one on the home page.",
     "total": "Organisations",
     "active": "Active",
     "suspendedCount": "Suspended",
@@ -691,6 +691,8 @@
       "SUSPENDED": "Suspended"
     },
     "onHomePage": "On the home page",
+    "feature": "Feature",
+    "nowFeatured": "{{name}} is on the home page now.",
     "suspend": "Suspend",
     "reactivate": "Reactivate",
     "suspendConfirm": "Suspend {{name}}? Its pages and admin area will answer Not found until you reactivate it. Nothing is deleted.",

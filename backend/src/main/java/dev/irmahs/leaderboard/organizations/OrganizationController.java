@@ -34,10 +34,13 @@ public class OrganizationController {
         return branding.view(slug);
     }
 
-    /** The most recently active organisation, the home page's example. */
+    /** The organisation a platform admin chose as the home page's example. */
     @GetMapping("/api/featured")
     @ApiResponse(responseCode = "200", description = "The organisation")
-    @ApiResponse(responseCode = "204", description = "No organisation has a game yet", content = @Content)
+    @ApiResponse(
+            responseCode = "204",
+            description = "No organisation is featured, or it's suspended",
+            content = @Content)
     public ResponseEntity<OrganizationView> featured() {
         return branding.featured()
                 .map(ResponseEntity::ok)

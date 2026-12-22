@@ -50,7 +50,7 @@ export const matching = (
 
 /**
  * The platform admin's Organisations screen: every organisation with its owner, activity and
- * members, the one on the home page, suspending or reactivating one, and deleting one nobody uses
+ * members, choosing the one on the home page, suspending or reactivating one, and deleting one nobody uses
  * yet once its name is typed.
  */
 @Component({
@@ -147,6 +147,23 @@ export class PlatformPage {
       this.list.reload();
 
       return this.#transloco.translate("platform.deleted", {
+        name: organization.name,
+      });
+    });
+  }
+
+  /** Puts an organisation on the home page, in place of the one there. */
+  protected async feature(organization: PlatformOrganization): Promise<void> {
+    await this.action.run(async () => {
+      await firstValueFrom(
+        this.#http.put(
+          `${API}/${encodeURIComponent(organization.slug)}/featured`,
+          null
+        )
+      );
+      this.list.reload();
+
+      return this.#transloco.translate("platform.nowFeatured", {
         name: organization.name,
       });
     });

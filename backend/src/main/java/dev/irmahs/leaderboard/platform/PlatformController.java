@@ -49,6 +49,16 @@ public class PlatformController {
         platform.changeStatus(admin.getSubject(), slug, input.status());
     }
 
+    /** Puts an organisation on the home page, in place of the one there. For platform admins. */
+    @PutMapping("/{slug}/featured")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Refuses(status = 403, when = "Platform admins only, or the CSRF token is missing")
+    @Refuses(status = 404, when = "No such organisation")
+    @Refuses(status = 409, when = "The organisation is suspended")
+    public void feature(@PathVariable String slug, @AuthenticationPrincipal OidcUser admin) {
+        platform.feature(admin.getSubject(), slug);
+    }
+
     /**
      * Deletes an organisation with its seasons, games, players and members, once its name is typed.
      * For platform admins. This can't be undone.

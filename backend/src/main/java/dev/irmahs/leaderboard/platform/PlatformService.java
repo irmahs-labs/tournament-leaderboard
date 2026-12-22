@@ -23,7 +23,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * The platform admin's Organisations screen: every organisation, with its owner, members and
- * activity, suspending or reactivating one, deleting one, and deleting a player who never played.
+ * activity, choosing the one on the home page, suspending or reactivating one, deleting one, and
+ * deleting a player who never played.
  * Platform admins only.
  */
 @Service
@@ -70,8 +71,7 @@ public class PlatformService {
                         owner -> users.get(owner.getUserId()).getEmail()));
         Map<UUID, Long> games = deletions.gamesByOrganization();
         Map<UUID, Long> admins = deletions.adminsByOrganization();
-        String featured =
-                organizations.mostRecentlyActive().map(Organization::getSlug).orElse(null);
+        String featured = organizations.featured().map(Organization::getSlug).orElse(null);
         return organizations.all().stream()
                 .map(organization -> new PlatformOrganization(
                         organization.getSlug(),
@@ -99,6 +99,18 @@ public class PlatformService {
         Organization organization = organizations.changeStatus(slug, status);
         events.publishEvent(
                 new OrganizationStatusChanged(organization.getId(), status == OrganizationStatus.SUSPENDED));
+    }
+
+    /**
+     * Puts an organisation on the home page, in place of the one there. It stays until a platform
+     * admin chooses another.
+     *
+     * @throws ResponseStatusException 403 for anyone but a platform admin, 404 for an unknown slug,
+     *     409 for a suspended organisation
+     */
+    public void feature(String googleSub, String slug) {
+        requirePlatformAdmin(googleSub);
+        organizations.feature(slug);
     }
 
     /**

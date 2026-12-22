@@ -121,27 +121,41 @@
               </div>
             </td>
             <td class="end">
-              <button
-                type="button"
-                class="button-ghost small-button"
-                [disabled]="action.busy()"
-                (click)="toggle(org)"
-              >
-                {{ t(org.status === "ACTIVE" ? "platform.suspend" :
-                "platform.reactivate") }}<span class="visually-hidden">
-                  {{ org.name }}</span
+              <div class="actions">
+                @if (org.status === "ACTIVE" && !org.featured) {
+                <button
+                  type="button"
+                  class="button-ghost small-button"
+                  [disabled]="action.busy()"
+                  (click)="feature(org)"
                 >
-              </button>
-              <button
-                type="button"
-                class="button-ghost small-button danger"
-                [disabled]="action.busy()"
-                (click)="remove(org)"
-              >
-                {{ t("platform.delete") }}<span class="visually-hidden">
-                  {{ org.name }}</span
+                  {{ t("platform.feature") }}<span class="visually-hidden">
+                    {{ org.name }}</span
+                  >
+                </button>
+                }
+                <button
+                  type="button"
+                  class="button-ghost small-button"
+                  [disabled]="action.busy()"
+                  (click)="toggle(org)"
                 >
-              </button>
+                  {{ t(org.status === "ACTIVE" ? "platform.suspend" :
+                  "platform.reactivate") }}<span class="visually-hidden">
+                    {{ org.name }}</span
+                  >
+                </button>
+                <button
+                  type="button"
+                  class="button-ghost small-button danger"
+                  [disabled]="action.busy()"
+                  (click)="remove(org)"
+                >
+                  {{ t("platform.delete") }}<span class="visually-hidden">
+                    {{ org.name }}</span
+                  >
+                </button>
+              </div>
             </td>
           </tr>
           } @empty {
