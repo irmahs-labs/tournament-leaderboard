@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Me } from "../shared/session";
 import { SessionService } from "../shared/session";
-import { ME, rendered, testProviders, text, texts } from "../testing";
+import { INVITED, ME, rendered, testProviders, text, texts } from "../testing";
 
 const MEMBER: Me = {
   ...ME,
@@ -180,6 +180,40 @@ describe("My account", () => {
         "Another player in one of your organisations already has this Riot ID."
       );
     });
+  });
+
+  it("shows no invitations when none wait", async () => {
+    await open(ME);
+
+    expect(page.querySelector(".invitations")).toBeNull();
+  });
+
+  it.each([
+    ["Accept", "POST", "You joined Lyon Game Bar, and your profile is linked."],
+    ["Decline", "DELETE", "You declined the invitation from Lyon Game Bar."],
+  ])("answers an invitation: %s", async (label, method, outcome) => {
+    await open(INVITED);
+
+    expect(texts(page, ".invitations .org-text > *")).toStrictEqual([
+      "Lyon Game Bar",
+      "As Wren#EUW",
+    ]);
+
+    button(label)?.click();
+
+    const request = await vi.waitFor(() =>
+      http.expectOne("/api/me/invitations/wren")
+    );
+
+    expect(request.request.method).toBe(method);
+    request.flush(null);
+    await vi.waitFor(() => http.expectOne("/api/me").flush(ME));
+    await vi.waitFor(() => {
+      harness.detectChanges();
+      expect(text(page.querySelector("[role=status]"))).toBe(outcome);
+    });
+
+    expect(page.querySelector(".invitations")).toBeNull();
   });
 
   it("leaves an organisation after asking", async () => {

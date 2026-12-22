@@ -8,16 +8,16 @@ import { firstValueFrom } from "rxjs";
 import { AdminAction } from "../admin/action";
 import { initials } from "../shared/organization";
 import { isRiotId } from "../shared/riot-id";
-import type { Membership } from "../shared/session";
+import type { Invitation, Membership } from "../shared/session";
 import { SessionService } from "../shared/session";
 
 /** What has to be typed before an account can be deleted. */
 export const DELETE_WORD = "DELETE";
 
 /**
- * My account: who is signed in, their Riot ID and Discord (the same at every organisation), the
- * organisations they belong to (leaving any they don't own),
- * signing out, and deleting the account once they own no organisation.
+ * My account: who is signed in, the player profiles waiting for them to accept or decline, their
+ * Riot ID and Discord (the same at every organisation), the organisations they belong to (leaving
+ * any they don't own), signing out, and deleting the account once they own no organisation.
  */
 @Component({
   imports: [RouterLink, TranslocoDirective],
@@ -92,6 +92,26 @@ export class AccountPage {
       await this.session.load();
 
       return this.#transloco.translate("account.identitySaved");
+    });
+  }
+
+  /** Takes a player profile made for this email, or refuses it. */
+  protected async answer(
+    invitation: Invitation,
+    accepted: boolean
+  ): Promise<void> {
+    const url = `/api/me/invitations/${encodeURIComponent(invitation.playerId)}`;
+
+    await this.action.run(async () => {
+      await firstValueFrom(
+        accepted ? this.#http.post(url, null) : this.#http.delete(url)
+      );
+      await this.session.load();
+
+      return this.#transloco.translate(
+        accepted ? "account.invitationAccepted" : "account.invitationDeclined",
+        { name: invitation.organization }
+      );
     });
   }
 

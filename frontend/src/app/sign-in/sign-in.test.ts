@@ -8,6 +8,7 @@ import { SessionService } from "../shared/session";
 import {
   ALSACE,
   answer,
+  INVITED,
   ME,
   openAlsace,
   rendered,
@@ -92,6 +93,14 @@ describe("the sign-in page", () => {
     expect(text(page.querySelector(".orgs .pill"))).toBe("Owner");
     expect(page.querySelector(".orgs a")?.getAttribute("href")).toBe(
       "/org/alsace-arena"
+    );
+  });
+
+  it("points to the invitations waiting", async () => {
+    const { page } = await open("/sign-in", INVITED);
+
+    expect(page.querySelector(".invited a")?.getAttribute("href")).toBe(
+      "/account"
     );
   });
 

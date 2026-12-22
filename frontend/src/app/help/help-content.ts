@@ -148,7 +148,7 @@ const EN: HelpDocument = {
         },
         {
           answer: [
-            "Admin → Players: add a player, edit their Riot ID (the old one stays as an alias, so searches still find it), their Discord and their rank. You can also type a Google email: whoever signs in with it first gets that profile.",
+            "Admin → Players: add a player, edit their Riot ID (the old one stays as an alias, so searches still find it), their Discord and their rank. You can also type a player's Google email: once signed in, they find an invitation in My account, and the profile is linked when they accept.",
             "Once a player is linked to an account, they keep their Riot ID and Discord up to date themselves.",
           ],
           id: "players",
@@ -334,7 +334,7 @@ const FR: HelpDocument = {
         },
         {
           answer: [
-            "Admin → Joueurs : ajoutez un joueur, modifiez son Riot ID (l'ancien reste comme alias, les recherches le trouvent encore), son Discord et son rang. Vous pouvez aussi taper un e-mail Google : la première personne qui se connecte avec reçoit ce profil.",
+            "Admin → Joueurs : ajoutez un joueur, modifiez son Riot ID (l'ancien reste comme alias, les recherches le trouvent encore), son Discord et son rang. Vous pouvez aussi taper l'e-mail Google d'un joueur : une fois connecté, il trouve une invitation dans Mon compte, et le profil est lié quand il accepte.",
             "Une fois lié à un compte, le joueur tient lui-même son Riot ID et son Discord à jour.",
           ],
           id: "players",

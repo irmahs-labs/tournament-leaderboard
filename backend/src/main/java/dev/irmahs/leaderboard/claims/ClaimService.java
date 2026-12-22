@@ -284,8 +284,7 @@ public class ClaimService {
         if (members.existsByOrganizationIdAndPlayerId(organization.getId(), claim.getPlayerId())) {
             throw conflict("This player is already someone's profile");
         }
-        member.linkPlayer(claim.getPlayerId());
-        identity.linked(claim.getUserId(), players.findById(claim.getPlayerId()).orElseThrow());
+        identity.link(member, players.findById(claim.getPlayerId()).orElseThrow());
         claim.accept(admin, own);
         for (PlayerClaim other : claims.findByOrganizationIdAndPlayerIdAndStatus(
                 organization.getId(), claim.getPlayerId(), ClaimStatus.PENDING)) {

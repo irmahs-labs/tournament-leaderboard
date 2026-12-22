@@ -99,7 +99,7 @@ arrows are left out.
 
 | Package | Holds |
 |---|---|
-| `accounts` | `AppUser`, `GoogleProfile`, `AccountService` (sign-in, initial memberships, platform admins, linking a player whose expected email matches, deleting an account unless it owns an organisation, then every session of it, on every device), `AccessProperties`, `IdentityService` (the account's Riot ID and Discord: changed on every linked profile at once, given to a profile when it's linked, taken from the first one), `MeController` (`GET` and `DELETE /api/me`, signing out after a deletion; `PUT /api/me/identity`; `/api/me` lists active memberships and, apart, suspended ones) |
+| `accounts` | `AppUser`, `GoogleProfile`, `AccountService` (sign-in, initial memberships, platform admins, deleting an account unless it owns an organisation, then every session of it, on every device), `AccessProperties`, `InvitationService` + `InvitationController` (player profiles whose expected email is the account's: listed in `/api/me`, and nothing is linked, nor shown to the admins, until the person accepts; accepting joins and links, declining clears the email), `IdentityService` (the account's Riot ID and Discord: changed on every linked profile at once, given to a profile when it's linked, taken from the first one), `MeController` (`GET` and `DELETE /api/me`, signing out after a deletion; `PUT /api/me/identity`; `/api/me` lists active memberships and, apart, suspended ones) |
 | `members` | `OrganizationMember` (role ADMIN or PLAYER, one owner), `Membership` |
 | `organizations` | `Organization` (with its `SocialLinks`), `OrganizationService` (`requireActive`, `recordActivity`), `OrganizationView`, `BrandingService` (names, language, accent, places per match, links checked by `SocialSite`; the logo, told apart by its bytes), `OrganizationLogo`, the public org and logo endpoints, `BrandingController` |
 | `security` | `SecurityConfig` (CSRF for SPAs, 401 on `/api/**`, Google sign-in ending on the Angular `/sign-in`), `GoogleUserService` (verified email only), `OrgAccess` (`@orgAccess.isAdmin`: the organisation's admins, and platform admins, who run every organisation; `/api/orgs/*/me/**` needs sign-in, even to read), `SessionConfig` (sessions in the database through Spring Session JDBC, so deploys don't sign anyone out; an attribute a new version can't read signs that person out instead of failing), `ForeignSessionCookieFilter` (before Spring Session: hides a JSESSIONID that isn't a Base64 UUID, such as another irmahs.dev app's, which made the session lookup fail with a 500 on every page), `ClientAddress` (the visitor's address: Cloudflare's CF-Connecting-IP, else the connection's, since Caddy trusts no proxy and X-Forwarded-For is Cloudflare's), `RateLimit` (so many requests per address in a sliding window, in memory), `RateLimitFilter` + `RateLimitProperties` (per address and minute, before Spring Security: 30 Google sign-in starts and ends, 120 API changes, 1,200 API reads; 429 with Retry-After beyond); no request is saved for after sign-in (`NullRequestCache`), so a signed-out call keeps no session |
@@ -144,7 +144,7 @@ flowchart LR
         pl2["/api/orgs/{slug}/players"]
     end
     subgraph signedin[Signed in]
-        me["/api/me: GET, DELETE (delete my account); /api/me/identity: PUT (Riot ID and Discord everywhere)"]
+        me["/api/me: GET, DELETE (delete my account); /api/me/identity: PUT (Riot ID and Discord everywhere); /api/me/invitations/{player}: POST (accept), DELETE (decline)"]
         lv["/api/orgs/{slug}/membership: DELETE (leave)"]
         acc["/api/invites/{code}/accept: POST"]
         fo["/api/orgs: POST, create an organisation"]
@@ -252,8 +252,8 @@ flowchart TD
     bugs -->|"GET, DELETE"| bugApi["/api/platform/bug-reports"]
     platform --> report[ReportBugPage /report-a-bug, accountGuard<br/>what went wrong, sent with the page it came from]
     report -->|POST| sendBugApi["/api/bug-reports"]
-    platform --> acct[AccountPage /account, accountGuard<br/>profile, Riot ID and Discord for every organisation, sign out, organisations and leaving, deleting the account]
-    acct -->|"PUT /api/me/identity, DELETE /api/me, DELETE …/membership"| accountApi["/api/me, /api/orgs/{slug}/membership"]
+    platform --> acct[AccountPage /account, accountGuard<br/>profile, invitations to accept or decline, Riot ID and Discord for every organisation, sign out, organisations and leaving, deleting the account]
+    acct -->|"PUT /api/me/identity, POST and DELETE /api/me/invitations/{player}, DELETE /api/me, DELETE …/membership"| accountApi["/api/me, /api/orgs/{slug}/membership"]
     platform --> si[SignInPage<br/>Google, your organisations, sign out, create one]
     platform --> legal[LegalPage<br/>legal notice, privacy, cookies, terms]
     platform --> help[HelpPage /help<br/>questions for players, admins and one's account, each opening on its own]

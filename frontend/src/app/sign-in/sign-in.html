@@ -20,7 +20,12 @@
         {{ t("signIn.notYou") }}
       </button>
     </div>
-    @if (me.memberships.length) {
+    @if (me.invitations?.length) {
+    <p class="invited">
+      {{ t("signIn.invited") }}
+      <a routerLink="/account">{{ t("signIn.seeInvitations") }}</a>
+    </p>
+    } @if (me.memberships.length) {
     <ul class="orgs">
       @for (membership of me.memberships; track membership.slug) {
       <li>

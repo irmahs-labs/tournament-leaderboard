@@ -52,6 +52,7 @@ export const ME: Me = {
   discordUsername: null,
   displayName: "Camille Martin",
   email: "camille@example.com",
+  invitations: [],
   memberships: [
     {
       name: "Alsace Arena",
@@ -64,6 +65,19 @@ export const ME: Me = {
   platformAdmin: false,
   riotId: null,
   suspended: [],
+};
+
+/** The same person, with a player profile waiting for them at another organisation. */
+export const INVITED: Me = {
+  ...ME,
+  invitations: [
+    {
+      organization: "Lyon Game Bar",
+      playerId: "wren",
+      riotId: "Wren#EUW",
+      slug: "lyon-game-bar",
+    },
+  ],
 };
 
 const season = (number: number, finished: boolean): Season => ({
