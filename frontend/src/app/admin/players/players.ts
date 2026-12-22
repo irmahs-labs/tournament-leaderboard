@@ -1,9 +1,5 @@
 import { DOCUMENT } from "@angular/common";
-import {
-  HttpClient,
-  HttpErrorResponse,
-  httpResource,
-} from "@angular/common/http";
+import { HttpClient, httpResource } from "@angular/common/http";
 import { Component, computed, inject, signal } from "@angular/core";
 import { TranslocoDirective, TranslocoService } from "@jsverse/transloco";
 import type { Observable } from "rxjs";
@@ -14,6 +10,7 @@ import { LanguageService } from "../../shared/language";
 import { RankPill } from "../../shared/rank-pill";
 import { isRiotId, RiotId, splitRiotId } from "../../shared/riot-id";
 import { SessionService } from "../../shared/session";
+import { AdminAction } from "../action";
 import type { AdminPlayer, Alias, PlayerInput, RankOption } from "../api";
 
 /** A player's aliases as one line: "Bram, bramblebush". */
@@ -77,12 +74,6 @@ export const inputFrom = (
   };
 };
 
-/** The message after an add or a save: what happened, for a status line. */
-interface Outcome {
-  ok: boolean;
-  text: string;
-}
-
 /**
  * The organisation's players: add one, search them, and edit a player's Riot ID, Discord
  * username, aliases and rank. Only a platform admin deletes a player, and only one who never
@@ -120,8 +111,17 @@ export class PlayersAdminPage {
   /** The player whose row is open for editing. */
   protected readonly editing = signal<string | null>(null);
 
-  protected readonly busy = signal(false);
-  protected readonly outcome = signal<Outcome | null>(null);
+  readonly #action = new AdminAction((status) =>
+    this.#transloco.translate(
+      {
+        400: "adminPlayers.invalid",
+        409: "adminPlayers.taken",
+      }[status] ?? "adminPlayers.failed"
+    )
+  );
+
+  protected readonly busy = this.#action.busy;
+  protected readonly outcome = this.#action.outcome;
 
   protected readonly aliasesText = aliasesText;
 
@@ -214,7 +214,6 @@ export class PlayersAdminPage {
 
     if (
       !slug ||
-      this.busy() ||
       !this.#document.defaultView?.confirm(
         this.#transloco.translate("adminPlayers.deleteConfirm", { name })
       )
@@ -222,84 +221,46 @@ export class PlayersAdminPage {
       return;
     }
 
-    this.busy.set(true);
-    this.outcome.set(null);
+    await this.#action.run(
+      async () => {
+        await firstValueFrom(
+          this.#http.delete(
+            `/api/platform/organizations/${encodeURIComponent(slug)}/players/${encodeURIComponent(player.id)}`
+          )
+        );
+        this.players.reload();
 
-    try {
-      await firstValueFrom(
-        this.#http.delete(
-          `/api/platform/organizations/${encodeURIComponent(slug)}/players/${encodeURIComponent(player.id)}`
-        )
-      );
-      this.outcome.set({
-        ok: true,
-        text: this.#transloco.translate("adminPlayers.deleted", { name }),
-      });
-      this.players.reload();
-    } catch (error) {
-      const status = error instanceof HttpErrorResponse ? error.status : 0;
-      this.outcome.set({
-        ok: false,
-        text: this.#transloco.translate(
+        return this.#transloco.translate("adminPlayers.deleted", { name });
+      },
+      (status) =>
+        this.#transloco.translate(
           status === 409 ? "adminPlayers.playedSince" : "adminPlayers.failed"
-        ),
-      });
-    } finally {
-      this.busy.set(false);
-    }
+        )
+    );
   }
 
   #refuseRiotId(): void {
-    this.outcome.set({
-      ok: false,
-      text: this.#transloco.translate("players.riotIdShape"),
-    });
+    this.#action.refuse(this.#transloco.translate("players.riotIdShape"));
   }
 
+  /** Sends a new or changed player; `done` is the message for when it's saved. */
   async #send(
     request: (api: string) => Observable<AdminPlayer>,
     done: string
   ): Promise<boolean> {
     const api = this.#api();
 
-    if (!api || this.busy()) {
+    if (!api) {
       return false;
     }
 
-    this.busy.set(true);
-    this.outcome.set(null);
-
-    try {
+    return await this.#action.run(async () => {
       const player = await firstValueFrom(request(api));
-      this.outcome.set({
-        ok: true,
-        text: this.#transloco.translate(done, {
-          name: splitRiotId(player.riotId).name,
-        }),
-      });
       this.players.reload();
 
-      return true;
-    } catch (error) {
-      const status = error instanceof HttpErrorResponse ? error.status : 0;
-      this.outcome.set({ ok: false, text: this.#failure(status) });
-
-      return false;
-    } finally {
-      this.busy.set(false);
-    }
-  }
-
-  /** Why a change failed, from the answer's status, in the language on screen. */
-  #failure(status: number): string {
-    if (status === 409) {
-      return this.#transloco.translate("adminPlayers.taken");
-    }
-
-    if (status === 400) {
-      return this.#transloco.translate("adminPlayers.invalid");
-    }
-
-    return this.#transloco.translate("adminPlayers.failed");
+      return this.#transloco.translate(done, {
+        name: splitRiotId(player.riotId).name,
+      });
+    });
   }
 }

@@ -25,7 +25,7 @@ import {
   parseRuleNumber,
   previewOf,
   problemOf,
-} from "./scoring";
+} from "./scoring-form";
 
 const RULES_API = `/api/orgs/${ALSACE.slug}/admin/seasons/3/rules`;
 const NEXT_API = `/api/orgs/${ALSACE.slug}/admin/next-season-rules`;

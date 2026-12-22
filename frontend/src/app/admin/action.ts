@@ -22,8 +22,15 @@ export class AdminAction {
     this.#explain = explain;
   }
 
-  /** Runs a change unless one is already running; `request` returns what to say when it worked. */
-  async run(request: () => Promise<string>): Promise<boolean> {
+  /**
+   * Runs a change unless one is already running; `request` returns what to say when it worked.
+   *
+   * @param explain words for this change's failures, when they aren't the page's
+   */
+  async run(
+    request: () => Promise<string>,
+    explain = this.#explain
+  ): Promise<boolean> {
     if (this.busy()) {
       return false;
     }
@@ -37,7 +44,7 @@ export class AdminAction {
       return true;
     } catch (error) {
       const status = error instanceof HttpErrorResponse ? error.status : 0;
-      this.outcome.set({ ok: false, text: this.#explain(status) });
+      this.outcome.set({ ok: false, text: explain(status) });
 
       return false;
     } finally {
