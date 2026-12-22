@@ -16,8 +16,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * The join page: what a code is for, and using it. A personal invite only works for the Google
- * account it was made for, once; it makes that account an admin, or a player an admin.
+ * The join page: what a code is for, and using it. An invite only works for the Google account it
+ * was made for, once; it makes that account an admin, or a player an admin.
  */
 @Service
 @Transactional
@@ -47,7 +47,7 @@ public class JoinService {
      */
     @Transactional(readOnly = true)
     public JoinView look(String typed) {
-        Invite invite = find(typed);
+        Invite invite = invites.findByCodeHash(hash(typed)).orElseThrow(JoinService::notFound);
         Organization organization = requireOrganization(invite);
         String invitedBy = invite.getInvitedBy() == null
                 ? null
@@ -71,28 +71,19 @@ public class JoinService {
      *     doesn't exist, 410 when it expired, was used or was revoked
      */
     public Membership accept(String typed, String googleSub) {
-        String code = InviteCodes.normalize(typed);
-        if (code == null) {
-            throw notFound();
-        }
-        Invite invite = invites.findForUpdate(InviteCodes.hash(code)).orElseThrow(JoinService::notFound);
+        Invite invite = invites.findForUpdate(hash(typed)).orElseThrow(JoinService::notFound);
         Organization organization = requireOrganization(invite);
         InviteState state = invite.state(Instant.now());
         if (state != InviteState.VALID) {
             throw new ResponseStatusException(HttpStatus.GONE, state.name());
         }
         AppUser user = accounts.requireUser(googleSub);
-        if (invite.getKind() == Invite.Kind.PERSONAL && !user.getEmail().equalsIgnoreCase(invite.getEmail())) {
+        if (!user.getEmail().equalsIgnoreCase(invite.getEmail())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This invite is for another Google account");
         }
         OrganizationMember member = members.findById(new OrganizationMember.Key(user.getId(), organization.getId()))
-                .orElseGet(() -> members.save(
-                        invite.getRole() == MemberRole.ADMIN
-                                ? OrganizationMember.admin(user.getId(), organization.getId())
-                                : OrganizationMember.player(user.getId(), organization.getId())));
-        if (invite.getRole() == MemberRole.ADMIN) {
-            member.changeRole(MemberRole.ADMIN);
-        }
+                .orElseGet(() -> members.save(OrganizationMember.admin(user.getId(), organization.getId())));
+        member.changeRole(MemberRole.ADMIN);
         invite.use();
         return new Membership(
                 organization.getSlug(),
@@ -102,12 +93,13 @@ public class JoinService {
                 member.getPlayerId());
     }
 
-    private Invite find(String typed) {
+    /** The hash a typed code is kept under. */
+    private static byte[] hash(String typed) {
         String code = InviteCodes.normalize(typed);
         if (code == null) {
             throw notFound();
         }
-        return invites.findByCodeHash(InviteCodes.hash(code)).orElseThrow(JoinService::notFound);
+        return InviteCodes.hash(code);
     }
 
     private Organization requireOrganization(Invite invite) {
@@ -121,7 +113,7 @@ public class JoinService {
     public record OrganizationRef(String slug, String name, String tournamentName) {}
 
     /**
-     * @param email for a personal invite, the Google account it's for
+     * @param email the Google account it's for
      * @param invitedBy the name of the admin who made it; nothing when they're gone
      * @param state whether it can still be used, and if not, why
      */
