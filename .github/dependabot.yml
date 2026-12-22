@@ -1,6 +1,6 @@
-# Java libraries, npm packages and GitHub Actions, checked once a month. Minor and patch updates
-# come grouped in one pull request per ecosystem; a major version comes on its own, since it can
-# break things. Docker images are left out: their tags name only a major version.
+# Once a month, at most two pull requests: small Java updates and small npm updates. Bigger upgrades
+# are done by hand: every major version, and the minor ones named below. GitHub Actions, pinned to a
+# commit in the workflows, and Docker images are too.
 version: 2
 updates:
   - package-ecosystem: maven
@@ -13,7 +13,14 @@ updates:
     groups:
       maven:
         patterns: ["*"]
-        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # A new minor Spring Boot is an upgrade of its own, and springdoc's minor follows it.
+      - dependency-name: "org.springframework.boot:*"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "org.springdoc:*"
+        update-types: ["version-update:semver-minor"]
   - package-ecosystem: npm
     directory: /frontend
     schedule:
@@ -22,19 +29,11 @@ updates:
       prefix: chore
       include: scope
     groups:
-      # Angular's packages only work together at the same version, majors included.
-      angular:
-        patterns: ["@angular/*"]
       npm:
         patterns: ["*"]
-        update-types: [minor, patch]
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: monthly
-    commit-message:
-      prefix: chore
-      include: scope
-    groups:
-      actions:
-        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Each Angular version takes only one minor version of TypeScript.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-minor"]
