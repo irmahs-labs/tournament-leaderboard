@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,12 @@ public class BugReportService {
     static final int MAX_PAGE = 300;
     static final int MAX_BROWSER = 300;
 
+    /**
+     * An address on this site: one slash, then no second one, backslash, space or invisible
+     * character, all of which a browser can read as the start of another site's address.
+     */
+    private static final Pattern PAGE = Pattern.compile("/(?!/)[^\\\\\\s\\p{Cntrl}]*");
+
     /** Reports one person may send per hour: enough for a bad evening, not enough to flood. */
     static final int PER_HOUR = 5;
 
@@ -44,7 +51,8 @@ public class BugReportService {
     /**
      * Saves a report from the signed-in person.
      *
-     * @param page the address it was sent from; cut to {@value #MAX_PAGE} characters
+     * @param page the address it was sent from, cut to {@value #MAX_PAGE} characters; left out when
+     *     it isn't on this site, since the platform admin opens it from the report
      * @param browser the browser's User-Agent; cut to {@value #MAX_BROWSER} characters
      * @throws ResponseStatusException 400 for an empty message or one over {@value #MAX_MESSAGE}
      *     characters, 401 without an account, 429 beyond {@value #PER_HOUR} an hour
@@ -62,7 +70,7 @@ public class BugReportService {
             throw new ResponseStatusException(
                     HttpStatus.TOO_MANY_REQUESTS, "That's " + PER_HOUR + " reports this hour: try again later");
         }
-        reports.save(new BugReport(user.getId(), text, cut(page, MAX_PAGE), version, cut(browser, MAX_BROWSER)));
+        reports.save(new BugReport(user.getId(), text, pageOf(page), version, cut(browser, MAX_BROWSER)));
     }
 
     /**
@@ -102,6 +110,11 @@ public class BugReportService {
         BugReport report = reports.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No such report"));
         reports.delete(report);
+    }
+
+    private static String pageOf(String value) {
+        String page = cut(value, MAX_PAGE);
+        return page != null && PAGE.matcher(page).matches() ? page : null;
     }
 
     private static String cut(String value, int max) {

@@ -30,17 +30,31 @@ const REPORTS: BugReport[] = [
     id: 3,
     message: "Old one",
     name: null,
-    page: null,
+    // As an earlier version kept it: only an address on this site is a link.
+    page: "//evil.example",
     version: null,
   },
 ];
 
 describe("the page a report is about", () => {
-  it("is an address on this site, or nothing", () => {
-    expect(reportedPage("/org/alsace-arena")).toBe("/org/alsace-arena");
-    expect(reportedPage("//evil.example")).toBeNull();
-    expect(reportedPage("https://evil.example")).toBeNull();
-    expect(reportedPage(null)).toBeNull();
+  it.each(["/", "/org/alsace-arena", "/org/alsace-arena/matches?season=8#m2"])(
+    "is an address on this site: %s",
+    (page) => {
+      expect(reportedPage(page)).toBe(page);
+    }
+  );
+
+  it.each([
+    "https://evil.example",
+    "//evil.example",
+    "/\\evil.example",
+    "/\t/evil.example",
+    null,
+  ])("is nothing for anything else: %j", (page) => {
+    expect(reportedPage(page)).toBeNull();
+  });
+
+  it("is cut when it's very long", () => {
     expect(reportedPage(`/${"a".repeat(400)}`)).toHaveLength(300);
   });
 });
@@ -179,7 +193,6 @@ describe("bug reports", () => {
       "1.1.0",
       "Firefox/140",
     ]);
-
     const confirm = vi.spyOn(globalThis, "confirm").mockReturnValue(true);
     page.querySelector<HTMLButtonElement>(".report .danger")?.click();
     await vi.waitFor(() =>
@@ -195,6 +208,24 @@ describe("bug reports", () => {
         "The report is deleted."
       );
     });
+  });
+
+  it("links a report's page only when it's on this site", async () => {
+    await signIn({ ...ME, platformAdmin: true });
+    const harness = await RouterTestingHarness.create("/platform/bug-reports");
+    await vi.waitFor(() => {
+      harness.detectChanges();
+      http.expectOne(LIST).flush(REPORTS);
+    });
+    harness.detectChanges();
+    const page = rendered(harness);
+
+    expect(texts(page, ".report:last-child dd")).toStrictEqual([
+      "//evil.example",
+      "–",
+      "–",
+    ]);
+    expect(texts(page, "dd a")).toStrictEqual(["/org/alsace-arena/matches"]);
   });
 
   it("is Not found for anyone but the platform admin", async () => {

@@ -8,6 +8,7 @@ import { firstValueFrom } from "rxjs";
 import { AdminAction } from "../admin/action";
 import { LanguageService } from "../shared/language";
 import type { BugReport } from "./api";
+import { reportedPage } from "./api";
 
 const API = "/api/platform/bug-reports";
 
@@ -23,6 +24,8 @@ const API = "/api/platform/bug-reports";
 })
 export class BugReportsPage {
   protected readonly language = inject(LanguageService);
+  /** A report's page is a link only when it's on this site. */
+  protected readonly reportedPage = reportedPage;
   protected readonly list = httpResource<BugReport[]>(() => API);
   protected readonly reports = computed(() =>
     this.list.hasValue() ? this.list.value() : []
