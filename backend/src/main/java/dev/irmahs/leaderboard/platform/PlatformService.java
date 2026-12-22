@@ -152,9 +152,7 @@ public class PlatformService {
     }
 
     private void requirePlatformAdmin(String googleSub) {
-        if (!accounts.isPlatformAdmin(googleSub)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Platform admins only");
-        }
+        accounts.requirePlatformAdmin(googleSub);
     }
 
     /**

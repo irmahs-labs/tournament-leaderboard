@@ -1,5 +1,6 @@
 package dev.irmahs.leaderboard;
 
+import static dev.irmahs.leaderboard.AdminTestSupport.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
@@ -98,13 +99,11 @@ class SignInIT {
                 .update();
         em.clear();
 
-        assertThat(mvc.get().uri("/api/me").with(oidcLogin().idToken(token -> token.subject("google-1"))))
+        assertThat(mvc.get().uri("/api/me").with(as("google-1")))
                 .bodyJson()
                 .extractingPath("$.platformAdmin")
                 .isEqualTo(false);
-        assertThat(mvc.get()
-                        .uri("/api/platform/organizations")
-                        .with(oidcLogin().idToken(token -> token.subject("google-1"))))
+        assertThat(mvc.get().uri("/api/platform/organizations").with(as("google-1")))
                 .hasStatus(403);
     }
 
@@ -176,7 +175,7 @@ class SignInIT {
         jdbc.sql("UPDATE organizations SET status = 'SUSPENDED' WHERE slug = 'closed-bar'")
                 .update();
 
-        assertThat(mvc.get().uri("/api/me").with(oidcLogin().idToken(token -> token.subject("google-1"))))
+        assertThat(mvc.get().uri("/api/me").with(as("google-1")))
                 .hasStatusOk()
                 .bodyJson()
                 .isStrictlyEqualTo("""
@@ -190,8 +189,7 @@ class SignInIT {
 
     @Test
     void aSessionWhoseAccountNoLongerExistsMustSignInAgain() {
-        assertThat(mvc.get().uri("/api/me").with(oidcLogin().idToken(token -> token.subject("google-gone"))))
-                .hasStatus(401);
+        assertThat(mvc.get().uri("/api/me").with(as("google-gone"))).hasStatus(401);
     }
 
     @Test

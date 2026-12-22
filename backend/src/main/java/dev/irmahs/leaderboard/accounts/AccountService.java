@@ -127,6 +127,16 @@ public class AccountService {
     }
 
     /**
+     * @throws ResponseStatusException 403 for anyone but a platform admin
+     */
+    @Transactional(readOnly = true)
+    public void requirePlatformAdmin(String googleSub) {
+        if (!isPlatformAdmin(googleSub)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Platform admins only");
+        }
+    }
+
+    /**
      * Whether the account with this Google id runs the active organisation: one of its admins, or
      * a platform admin, who runs every organisation.
      */

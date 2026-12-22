@@ -22,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -103,12 +104,13 @@ class TeamIT {
         return request.exchange();
     }
 
-    /** Invites this email as the admin, and writes it to the database; answers the code. */
     private String invite(String email) {
-        return code(send(HttpMethod.POST, ADMIN_API + "/invites", inviteBody(email, 60), ADMIN));
+        return invite(email, ADMIN);
     }
 
-    private String code(MvcTestResult invited) {
+    /** Invites this email as this admin, and writes it to the database; answers the code. */
+    private String invite(String email, OidcLoginRequestPostProcessor by) {
+        MvcTestResult invited = send(HttpMethod.POST, ADMIN_API + "/invites", inviteBody(email, 60), by);
         em.flush();
         return JsonPath.parse(new String(invited.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8))
                 .read("$.code");
@@ -276,34 +278,28 @@ class TeamIT {
                 .hasSize(2);
     }
 
-    @Test
-    void theInvitesOfAnAdminRemovedOrMadeAPlayerStopWorking() {
+    @ParameterizedTest
+    @CsvSource({"DELETE, ''", "PUT, /role"})
+    void theInvitesOfAnAdminRemovedOrMadeAPlayerStopWorking(String method, String action) {
         String fromAdmin = invite("guest@example.com");
-        assertThat(send(HttpMethod.DELETE, ADMIN_API + "/members/" + admin, null, OWNER))
+        String fromOwner = invite("nobody@example.com", OWNER);
+
+        assertThat(send(
+                        HttpMethod.valueOf(method),
+                        ADMIN_API + "/members/" + admin + action,
+                        "{\"role\": \"PLAYER\"}",
+                        OWNER))
                 .hasStatus(204);
         em.flush();
 
-        assertThat(join(HttpMethod.POST, "/api/invites/" + fromAdmin + "/accept", GUEST))
-                .hasStatus(410);
         assertThat(send(HttpMethod.GET, ADMIN_API + "/members", null, OWNER))
                 .bodyJson()
-                .extractingPath("$.invites")
+                .extractingPath("$.invites[*].email")
                 .asArray()
-                .isEmpty();
-
-        String fromOwner =
-                code(send(HttpMethod.POST, ADMIN_API + "/invites", inviteBody("admin@example.com", 60), OWNER));
-        assertThat(join(HttpMethod.POST, "/api/invites/" + fromOwner + "/accept", ADMIN))
-                .hasStatusOk();
-        String again = invite("guest@example.com");
-        String kept = code(send(HttpMethod.POST, ADMIN_API + "/invites", inviteBody("nobody@example.com", 60), OWNER));
-        assertThat(send(HttpMethod.PUT, ADMIN_API + "/members/" + admin + "/role", "{\"role\": \"PLAYER\"}", OWNER))
-                .hasStatus(204);
-        em.flush();
-
-        assertThat(join(HttpMethod.POST, "/api/invites/" + again + "/accept", GUEST))
+                .containsExactly("nobody@example.com");
+        assertThat(join(HttpMethod.POST, "/api/invites/" + fromAdmin + "/accept", GUEST))
                 .hasStatus(410);
-        assertThat(join(HttpMethod.POST, "/api/invites/" + kept + "/accept", NOBODY))
+        assertThat(join(HttpMethod.POST, "/api/invites/" + fromOwner + "/accept", NOBODY))
                 .as("another admin's invite")
                 .hasStatusOk();
     }
