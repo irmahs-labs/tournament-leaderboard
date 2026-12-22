@@ -18,6 +18,8 @@ import org.springframework.security.web.header.HeaderWriter;
  *   <li>Styles may be inside the page: Angular adds each component's that way.
  *   <li>No other site can show this one in a frame, or receive its forms.
  * </ul>
+ *
+ * <p>An answer that sets its own policy keeps it: a logo's is stricter, as an SVG can hold a script.
  */
 class ContentSecurityPolicy implements HeaderWriter {
 
@@ -37,6 +39,9 @@ class ContentSecurityPolicy implements HeaderWriter {
 
     @Override
     public void writeHeaders(HttpServletRequest request, HttpServletResponse response) {
+        if (response.containsHeader(HEADER)) {
+            return;
+        }
         String nonce = Base64.getEncoder().encodeToString(nonces.generateKey());
         response.setHeader(HEADER, POLICY.formatted(nonce));
     }
