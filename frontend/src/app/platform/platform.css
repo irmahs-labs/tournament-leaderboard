@@ -131,13 +131,12 @@ input {
   text-align: right;
 }
 
-.table .end {
-  text-align: right;
-  white-space: nowrap;
+.actions {
+  justify-content: flex-end;
 }
 
-.end .small-button + .small-button {
-  margin-left: 8px;
+.actions .small-button {
+  white-space: nowrap;
 }
 
 .nowrap {
@@ -262,8 +261,7 @@ p {
     padding-bottom: 10px;
   }
 
-  .cards .num,
-  .cards .end {
+  .cards .num {
     text-align: left;
   }
 
@@ -271,12 +269,8 @@ p {
     padding-top: 12px;
   }
 
-  .cards .end .small-button {
+  .cards .actions .small-button {
     width: 100%;
-  }
-
-  .cards .end .small-button + .small-button {
-    margin: 8px 0 0;
   }
 
   .cards .pills {

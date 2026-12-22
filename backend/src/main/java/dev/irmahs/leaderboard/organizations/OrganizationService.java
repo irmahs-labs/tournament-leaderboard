@@ -58,10 +58,27 @@ public class OrganizationService {
         return organizations.saveAndFlush(Organization.founded(slug, name, createdBy));
     }
 
-    /** The active organisation with the latest game, for the home page; none before any game. */
-    public Optional<Organization> mostRecentlyActive() {
-        return organizations.findFirstByStatusAndLastActivityAtNotNullOrderByLastActivityAtDesc(
-                OrganizationStatus.ACTIVE);
+    /** The organisation a platform admin chose for the home page; none while it's suspended. */
+    public Optional<Organization> featured() {
+        return organizations.findByFeaturedTrue().filter(Organization::isFeatured);
+    }
+
+    /**
+     * Puts an organisation on the home page, in place of the one there.
+     *
+     * @throws ResponseStatusException 404 when there's no organisation with this slug, 409 when it's
+     *     suspended
+     */
+    @Transactional
+    public void feature(String slug) {
+        Organization chosen = requireAny(slug);
+        if (chosen.getStatus() != OrganizationStatus.ACTIVE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A suspended organisation can't be featured");
+        }
+        organizations.findByFeaturedTrue().ifPresent(current -> current.feature(false));
+        // The database allows one at most: the current one goes first.
+        organizations.flush();
+        chosen.feature(true);
     }
 
     /** Every organisation, active or suspended, oldest first: for the platform admin. */
@@ -76,12 +93,21 @@ public class OrganizationService {
      */
     @Transactional
     public Organization changeStatus(String slug, OrganizationStatus status) {
-        Organization organization = organizations
+        Organization organization = requireAny(slug);
+        organization.changeStatus(status);
+        return organization;
+    }
+
+    /**
+     * The organisation with this slug, suspended or not: for the platform admin.
+     *
+     * @throws ResponseStatusException 404 when there's none
+     */
+    public Organization requireAny(String slug) {
+        return organizations
                 .findBySlug(slug)
                 .orElseThrow(() ->
                         new ResponseStatusException(HttpStatus.NOT_FOUND, "There's no organisation called " + slug));
-        organization.changeStatus(status);
-        return organization;
     }
 
     /** The organisation with this slug, unless there's none or it's suspended. */

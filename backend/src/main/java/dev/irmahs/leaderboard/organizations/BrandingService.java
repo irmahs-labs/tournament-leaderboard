@@ -48,10 +48,10 @@ public class BrandingService {
         return view(organization);
     }
 
-    /** The organisation the home page features, if any has played a game yet. */
+    /** The organisation the home page features, if a platform admin chose one. */
     @Transactional(readOnly = true)
     public Optional<OrganizationView> featured() {
-        return organizations.mostRecentlyActive().map(this::view);
+        return organizations.featured().map(this::view);
     }
 
     /**

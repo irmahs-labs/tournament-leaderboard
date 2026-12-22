@@ -49,12 +49,16 @@ public class Organization {
     @Embedded
     private SocialLinks socialLinks;
 
-    /** Set when a game is saved or deleted; the home page features the most recent one. */
+    /** Set when a game is saved or deleted. */
     private Instant lastActivityAt;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private OrganizationStatus status = OrganizationStatus.ACTIVE;
+
+    /** Whether a platform admin chose it as the home page's example; one at most. */
+    @Column(name = "is_featured", nullable = false)
+    private boolean featured;
 
     /** Who created it; empty for the organisations that came with the import. */
     private UUID createdBy;
@@ -78,7 +82,7 @@ public class Organization {
         return organization;
     }
 
-    /** Notes that a game was just saved or cleared; the home page features the most recent. */
+    /** Notes that a game was just saved or cleared. */
     void recordActivity(Instant when) {
         this.lastActivityAt = when;
     }
@@ -97,6 +101,16 @@ public class Organization {
     /** Suspended, its pages and admin area answer Not found; nothing is deleted. */
     void changeStatus(OrganizationStatus status) {
         this.status = status;
+    }
+
+    /** Whether the home page shows it: a platform admin chose it, and it isn't suspended. */
+    public boolean isFeatured() {
+        return featured && status == OrganizationStatus.ACTIVE;
+    }
+
+    /** Puts it on the home page, or takes it off. */
+    void feature(boolean onHomePage) {
+        this.featured = onHomePage;
     }
 
     public Instant getCreatedAt() {

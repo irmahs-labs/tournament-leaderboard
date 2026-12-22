@@ -71,7 +71,9 @@ describe("the platform page", () => {
     return RouterTestingHarness.create("/platform");
   };
 
-  const openAsPlatformAdmin = async (): Promise<{
+  const openAsPlatformAdmin = async (
+    organizations = ORGANIZATIONS
+  ): Promise<{
     harness: RouterTestingHarness;
     page: HTMLElement;
   }> => {
@@ -79,7 +81,7 @@ describe("the platform page", () => {
 
     await vi.waitFor(() => {
       harness.detectChanges();
-      http.expectOne(API).flush(ORGANIZATIONS);
+      http.expectOne(API).flush(organizations);
     });
     harness.detectChanges();
 
@@ -126,6 +128,49 @@ describe("the platform page", () => {
     harness.detectChanges();
 
     expect(texts(page, "tbody .slug")).toStrictEqual(["/org/lyon-game-bar"]);
+  });
+
+  it("puts another organisation on the home page", async () => {
+    const both = ORGANIZATIONS.map((organization) => ({
+      ...organization,
+      status: "ACTIVE" as const,
+    }));
+
+    const { harness, page } = await openAsPlatformAdmin(both);
+
+    const offered = [
+      ...page.querySelectorAll<HTMLButtonElement>("tbody button"),
+    ].filter((button) => text(button)?.startsWith("Feature"));
+
+    // Not for the one already there.
+    expect(offered.map((button) => text(button))).toStrictEqual([
+      "Feature Lyon Game Bar",
+    ]);
+
+    offered[0]?.click();
+
+    const chosen = await vi.waitFor(() =>
+      http.expectOne(`${API}/lyon-game-bar/featured`)
+    );
+
+    expect(chosen.request.method).toBe("PUT");
+    chosen.flush(null);
+    await vi.waitFor(() =>
+      http.expectOne(API).flush(
+        both.map((each) => ({
+          ...each,
+          featured: each.slug === "lyon-game-bar",
+        }))
+      )
+    );
+    await vi.waitFor(() => {
+      harness.detectChanges();
+      expect(text(page.querySelector("[role=status]"))).toBe(
+        "Lyon Game Bar is on the home page now."
+      );
+    });
+
+    expect(texts(page, ".tile .number").at(-1)).toBe("Lyon Game Bar");
   });
 
   it("suspends after asking, then reactivates", async () => {

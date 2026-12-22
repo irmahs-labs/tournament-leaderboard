@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.irmahs.leaderboard.accounts.AccountService;
 import dev.irmahs.leaderboard.organizations.Organization;
 import jakarta.persistence.EntityManager;
-import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -119,29 +118,25 @@ class FoundingIT {
     }
 
     @Test
-    void theHomePageFeaturesTheMostRecentlyActiveOrganisation() {
+    void theHomePageFeaturesTheOrganisationChosenWhoeverPlayedLast() {
         assertThat(call(mvc, HttpMethod.GET, "/api/featured", null, null)).hasStatus(204);
 
-        jdbc.sql("UPDATE organizations SET last_activity_at = :when WHERE id = :id")
-                .param("when", java.sql.Timestamp.from(Instant.parse("2026-11-10T20:00:00Z")))
+        jdbc.sql("UPDATE organizations SET is_featured = true WHERE id = :id")
                 .param("id", alsace.getId())
                 .update();
-        jdbc.sql("UPDATE organizations SET last_activity_at = :when WHERE id = :id")
-                .param("when", java.sql.Timestamp.from(Instant.parse("2026-11-18T20:00:00Z")))
+        jdbc.sql("UPDATE organizations SET last_activity_at = now() WHERE id = :id")
                 .param("id", lyon.getId())
                 .update();
         em.clear();
         assertThat(call(mvc, HttpMethod.GET, "/api/featured", null, null))
                 .hasStatusOk()
                 .bodyJson()
-                .isLenientlyEqualTo("{\"slug\": \"lyon-game-bar\", \"name\": \"Lyon Game Bar\"}");
+                .isLenientlyEqualTo("{\"slug\": \"alsace-arena\", \"name\": \"Alsace Arena\"}");
 
         jdbc.sql("UPDATE organizations SET status = 'SUSPENDED' WHERE id = :id")
-                .param("id", lyon.getId())
+                .param("id", alsace.getId())
                 .update();
         em.clear();
-        assertThat(call(mvc, HttpMethod.GET, "/api/featured", null, null))
-                .bodyJson()
-                .isLenientlyEqualTo("{\"slug\": \"alsace-arena\"}");
+        assertThat(call(mvc, HttpMethod.GET, "/api/featured", null, null)).hasStatus(204);
     }
 }

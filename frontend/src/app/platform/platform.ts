@@ -50,8 +50,8 @@ export const matching = (
 
 /**
  * The platform admin's Organisations screen: every organisation with its owner, activity and
- * members, the one on the home page, suspending or reactivating one, and deleting one nobody uses
- * yet once its name is typed.
+ * members, choosing the one on the home page, suspending or reactivating one, and deleting one
+ * nobody uses yet once its name is typed.
  */
 @Component({
   imports: [RouterLink, TranslocoDirective],
@@ -152,6 +152,11 @@ export class PlatformPage {
     });
   }
 
+  /** Puts an organisation on the home page, in place of the one there. */
+  protected async feature(organization: PlatformOrganization): Promise<void> {
+    await this.#put(organization, "featured", null, "platform.nowFeatured");
+  }
+
   /** Suspends after asking, or reactivates straight away. */
   protected async toggle(organization: PlatformOrganization): Promise<void> {
     const suspend = organization.status === "ACTIVE";
@@ -167,19 +172,28 @@ export class PlatformPage {
       return;
     }
 
+    await this.#put(
+      organization,
+      "status",
+      { status: suspend ? "SUSPENDED" : "ACTIVE" },
+      suspend ? "platform.suspended" : "platform.reactivated"
+    );
+  }
+
+  /** Changes one thing about an organisation; `done` is the message for when it's changed. */
+  async #put(
+    { name, slug }: PlatformOrganization,
+    what: "featured" | "status",
+    body: Pick<PlatformOrganization, "status"> | null,
+    done: string
+  ): Promise<void> {
     await this.action.run(async () => {
       await firstValueFrom(
-        this.#http.put(
-          `${API}/${encodeURIComponent(organization.slug)}/status`,
-          { status: suspend ? "SUSPENDED" : "ACTIVE" }
-        )
+        this.#http.put(`${API}/${encodeURIComponent(slug)}/${what}`, body)
       );
       this.list.reload();
 
-      return this.#transloco.translate(
-        suspend ? "platform.suspended" : "platform.reactivated",
-        { name: organization.name }
-      );
+      return this.#transloco.translate(done, { name });
     });
   }
 }

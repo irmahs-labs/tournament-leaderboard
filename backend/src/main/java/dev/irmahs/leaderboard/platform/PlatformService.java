@@ -23,8 +23,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * The platform admin's Organisations screen: every organisation, with its owner, members and
- * activity, suspending or reactivating one, deleting one, and deleting a player who never played.
- * Platform admins only.
+ * activity, choosing the one on the home page, suspending or reactivating one, deleting one, and
+ * deleting a player who never played. Platform admins only.
  */
 @Service
 @Transactional
@@ -70,8 +70,6 @@ public class PlatformService {
                         owner -> users.get(owner.getUserId()).getEmail()));
         Map<UUID, Long> games = deletions.gamesByOrganization();
         Map<UUID, Long> admins = deletions.adminsByOrganization();
-        String featured =
-                organizations.mostRecentlyActive().map(Organization::getSlug).orElse(null);
         return organizations.all().stream()
                 .map(organization -> new PlatformOrganization(
                         organization.getSlug(),
@@ -81,7 +79,7 @@ public class PlatformService {
                         organization.getLastActivityAt(),
                         counts.getOrDefault(organization.getId(), 0L),
                         organization.getStatus(),
-                        organization.getSlug().equals(featured),
+                        organization.isFeatured(),
                         games.getOrDefault(organization.getId(), 0L),
                         admins.getOrDefault(organization.getId(), 0L)))
                 .toList();
@@ -102,6 +100,18 @@ public class PlatformService {
     }
 
     /**
+     * Puts an organisation on the home page, in place of the one there. It stays until a platform
+     * admin chooses another.
+     *
+     * @throws ResponseStatusException 403 for anyone but a platform admin, 404 for an unknown slug,
+     *     409 for a suspended organisation
+     */
+    public void feature(String googleSub, String slug) {
+        requirePlatformAdmin(googleSub);
+        organizations.feature(slug);
+    }
+
+    /**
      * Deletes an organisation, once the platform admin typed its name. One with games or a second
      * admin goes only when they also confirmed that it isn't empty.
      *
@@ -111,7 +121,7 @@ public class PlatformService {
      */
     public void delete(String googleSub, String slug, String typedName, boolean notEmptyConfirmed) {
         requirePlatformAdmin(googleSub);
-        Organization organization = anyOrganization(slug);
+        Organization organization = organizations.requireAny(slug);
         if (typedName == null || !typedName.trim().equals(organization.getName())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type the organisation's name to delete it");
         }
@@ -133,7 +143,7 @@ public class PlatformService {
      */
     public void deletePlayer(String googleSub, String slug, UUID playerId) {
         requirePlatformAdmin(googleSub);
-        UUID organizationId = anyOrganization(slug).getId();
+        UUID organizationId = organizations.requireAny(slug).getId();
         players.findById(playerId)
                 .filter(player -> player.getOrganizationId().equals(organizationId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No such player"));
@@ -141,14 +151,6 @@ public class PlatformService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This player has played: their results stay");
         }
         deletions.deletePlayer(playerId);
-    }
-
-    /** An organisation, suspended or not. */
-    private Organization anyOrganization(String slug) {
-        return organizations.all().stream()
-                .filter(each -> each.getSlug().equals(slug))
-                .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No such organisation"));
     }
 
     private void requirePlatformAdmin(String googleSub) {
