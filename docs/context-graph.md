@@ -18,6 +18,10 @@ flowchart LR
     flyway[Flyway, as leaderboard_owner] --> db
 ```
 
+Every answer has a Content-Security-Policy (`security/ContentSecurityPolicy`): pages run and load
+only this site's own files. Its nonce lets Cloudflare's bot check through, and `inlineCritical:
+false` in angular.json keeps the build from putting a script inside the page.
+
 ## Repository
 
 ```mermaid
