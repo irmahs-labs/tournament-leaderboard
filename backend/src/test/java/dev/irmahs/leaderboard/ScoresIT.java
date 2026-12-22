@@ -20,6 +20,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -398,6 +400,35 @@ class ScoresIT {
                         .query(Long.class)
                         .single())
                 .isEqualTo(2);
+    }
+
+    private static String linesFor(int players) {
+        return IntStream.range(0, players)
+                .mapToObj(i -> "{\"riotId\": \"Player" + i + "#EUW\"}")
+                .collect(Collectors.joining(",", "[", "]"));
+    }
+
+    @Test
+    void aGameHasTwentyPlayersAtMost() {
+        assertThat(put(GAME, "{\"lines\": " + linesFor(21) + "}"))
+                .hasStatus(400)
+                .bodyJson()
+                .extractingPath("$.detail")
+                .isEqualTo("A game has at most 20 players");
+        assertThat(flushed()
+                        .sql("SELECT count(*) FROM players")
+                        .query(Long.class)
+                        .single())
+                .isEqualTo(2);
+        assertThat(mvc.post()
+                        .uri(SEASON + "/bonus-check")
+                        .with(ADMIN)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(linesFor(21).replaceAll("\"riotId\": \"[^\"]+\"", "")))
+                .hasStatus(400);
+
+        assertThat(put(GAME, "{\"lines\": " + linesFor(20) + "}")).hasStatusOk();
     }
 
     @Test

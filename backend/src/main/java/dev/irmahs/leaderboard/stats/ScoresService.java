@@ -50,8 +50,11 @@ public class ScoresService {
     private static final BigDecimal MAX_WHOLE = BigDecimal.valueOf(Short.MAX_VALUE);
     private static final BigDecimal MAX_AVERAGE = new BigDecimal("9999.9");
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
-    /** The most players a game can have, as players_per_match allows. */
-    private static final BigDecimal MAX_PLAYERS = BigDecimal.valueOf(40);
+
+    /** The most players a game can have. */
+    static final int MAX_PLAYERS = 20;
+
+    private static final BigDecimal LAST_PLACE = BigDecimal.valueOf(MAX_PLAYERS);
 
     private final SeasonService seasons;
     private final OrganizationService organizations;
@@ -111,6 +114,7 @@ public class ScoresService {
         if (requested.isEmpty()) {
             throw badRequest("A game needs at least one player; clear it to remove it");
         }
+        checkSize(requested);
         Map<String, SeasonBonus> manual = season.getBonuses().stream()
                 .filter(bonus -> bonus.getAward() == BonusAward.MANUAL)
                 .collect(Collectors.toMap(bonus -> bonus.getCode().toUpperCase(Locale.ROOT), Function.identity()));
@@ -178,6 +182,7 @@ public class ScoresService {
     /** The automatic bonuses these lines would win, in the same order, without saving anything. */
     @Transactional(readOnly = true)
     public List<List<String>> checkBonuses(String slug, int seasonNumber, List<CheckedLine> checked) {
+        checkSize(checked);
         Season season = seasons.require(slug, seasonNumber);
         Map<Integer, Entry> byIndex = new LinkedHashMap<>();
         for (int i = 0; i < checked.size(); i++) {
@@ -212,6 +217,12 @@ public class ScoresService {
                                 .sorted(Comparator.comparing(RosterPlayer::riotId, String.CASE_INSENSITIVE_ORDER))
                                 .toList()))
                 .orElse(new PreviousRoster(null, null, List.of()));
+    }
+
+    private static void checkSize(List<?> lines) {
+        if (lines.size() > MAX_PLAYERS) {
+            throw badRequest("A game has at most " + MAX_PLAYERS + " players");
+        }
     }
 
     private static void checkNumbers(Season season, int matchNumber, int gameNumber) {
@@ -289,8 +300,8 @@ public class ScoresService {
             case ADR -> decimal(value, 1, BigDecimal.ZERO, MAX_AVERAGE);
             case DAMAGE_DELTA -> decimal(value, 1, MAX_AVERAGE.negate(), MAX_AVERAGE);
             case KAST_PCT, HEADSHOT_PCT -> decimal(value, 2, BigDecimal.ZERO, HUNDRED);
-            case PLACE -> decimal(value, 0, BigDecimal.ONE, MAX_PLAYERS);
-            case HONOURS -> decimal(value, 0, BigDecimal.ZERO, MAX_PLAYERS);
+            case PLACE -> decimal(value, 0, BigDecimal.ONE, LAST_PLACE);
+            case HONOURS -> decimal(value, 0, BigDecimal.ZERO, LAST_PLACE);
             default -> decimal(value, 0, BigDecimal.ZERO, MAX_WHOLE);
         };
     }

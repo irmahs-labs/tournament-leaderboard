@@ -359,6 +359,20 @@ describe("Enter scores", () => {
     await reply(`${ORG}/admin/players`, PLAYERS);
   });
 
+  it("adds no line past 20 players, and says why", async () => {
+    const line = SAVED.lines.slice(0, 1);
+
+    await open("/org/alsace-arena/admin?match=1&game=1", {
+      ...SAVED,
+      lines: Array.from({ length: 20 }, () => line).flat(),
+    });
+
+    expect(button("New player")?.disabled).toBeTruthy();
+    expect(text(page.querySelector(".note"))).toBe(
+      "A game has at most 20 players."
+    );
+  });
+
   it("says a saved game is saved, the second time it's saved too", async () => {
     await open("/org/alsace-arena/admin/scores?match=1&game=1", SAVED);
 
@@ -436,5 +450,14 @@ describe("a new player on the Scores form", () => {
     expect(
       problemOf([emptyRow({ kind: "known", playerId: "drrako" })], [])
     ).toBeNull();
+  });
+
+  it("takes 20 players at most, not counting empty lines", () => {
+    const rows = Array.from({ length: 21 }, (_, index) =>
+      emptyRow({ kind: "known", playerId: `player-${index}` })
+    );
+
+    expect(problemOf([...rows.slice(0, 20), emptyRow()], [])).toBeNull();
+    expect(problemOf(rows, [])).toStrictEqual({ kind: "tooMany" });
   });
 });

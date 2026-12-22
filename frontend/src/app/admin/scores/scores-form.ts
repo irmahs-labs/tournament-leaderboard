@@ -109,6 +109,9 @@ const NOBODY: LinePlayer = { kind: "none" };
 
 let nextKey = 0;
 
+/** The most players a game can have, as the API checks it. */
+export const MAX_PLAYERS = 20;
+
 /** An empty line, or one for a player carried over from the previous game. */
 export const emptyRow = (player: LinePlayer = NOBODY): Row => {
   nextKey += 1;
@@ -172,6 +175,7 @@ export const isUsed = (row: Row): boolean =>
 /** What's wrong with the form before it's sent; nothing when it can be saved. */
 export type Problem =
   | { kind: "empty" }
+  | { kind: "tooMany" }
   | { kind: "invalid"; row: number; stat: Stat }
   | { kind: "twice"; row: number }
   | { kind: "riotId"; row: number };
@@ -210,6 +214,10 @@ export const problemOf = (
         return { kind: "invalid", row: index + 1, stat: bad };
       }
     }
+  }
+
+  if (used > MAX_PLAYERS) {
+    return { kind: "tooMany" };
   }
 
   return used === 0 ? { kind: "empty" } : null;

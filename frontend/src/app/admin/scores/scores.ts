@@ -22,8 +22,10 @@ import type { AdminPlayer } from "../api";
 import type { GameScores, PreviousRoster, Problem, Row } from "./scores-form";
 import {
   emptyRow,
+  isUsed,
   isWhole,
   linesOf,
+  MAX_PLAYERS,
   parseStat,
   problemOf,
   rowFrom,
@@ -371,6 +373,11 @@ export class ScoresAdminPage {
     this.dirty.set(true);
   }
 
+  /** Whether another line can be added: a full form still has room while one of its lines is empty. */
+  protected readonly full = computed(
+    () => this.rows().filter((row) => isUsed(row)).length >= MAX_PLAYERS
+  );
+
   /** Adds a line for a player who isn't on the list yet, and puts the cursor in it. */
   protected addNewPlayer(): void {
     const row = emptyRow({ kind: "new", riotId: "" });
@@ -499,6 +506,10 @@ export class ScoresAdminPage {
         return this.#transloco.translate("adminScores.empty");
       }
 
+      case "tooMany": {
+        return this.#transloco.translate("adminScores.tooMany");
+      }
+
       case "riotId": {
         return this.#transloco.translate("adminScores.riotIdShape", {
           row: problem.row,
@@ -561,7 +572,12 @@ export class ScoresAdminPage {
     }
 
     const game = this.loaded.value();
-    const places = this.current.organization()?.playersPerMatch ?? 10;
+
+    // A match can have more places than a game has players: they take turns.
+    const places = Math.min(
+      this.current.organization()?.playersPerMatch ?? 10,
+      MAX_PLAYERS
+    );
 
     const rows = game.saved
       ? game.lines.map((line) => rowFrom(line))
