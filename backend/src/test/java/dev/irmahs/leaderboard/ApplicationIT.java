@@ -90,6 +90,31 @@ class ApplicationIT {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"/", "/org/alsace-arena", "/api/version", "/api/me"})
+    void letsPagesRunOnlyTheSitesOwnScripts(String address) {
+        String policy = policyOf(address);
+
+        assertThat(policy)
+                .contains("default-src 'self';", "frame-ancestors 'none'")
+                .containsPattern("script-src 'self' 'nonce-[A-Za-z0-9+/]{22}==';");
+        assertThat(policyOf(address)).as("a nonce is used once").isNotEqualTo(policy);
+    }
+
+    private String policyOf(String address) {
+        return mvc.get().uri(address).exchange().getResponse().getHeader("Content-Security-Policy");
+    }
+
+    /** The policy blocks a script inside the page, so the build mustn't put any there. */
+    @Test
+    void theBuiltPageHasNoScriptInsideIt() {
+        assertThat(mvc.get().uri("/index.html"))
+                .bodyText()
+                .containsPattern("<script [^>]*src=")
+                .doesNotContainPattern("<script(?![^>]* src=)")
+                .doesNotContainPattern("<[^>]+ on[a-z]+=");
+    }
+
+    @ParameterizedTest
     @ValueSource(
             strings = {
                 "/org/alsace-arena",
