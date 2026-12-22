@@ -52,7 +52,7 @@ public class ScoresService {
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
     /** The most players a game can have. */
-    static final int MAX_PLAYERS = 20;
+    private static final int MAX_PLAYERS = 20;
 
     private static final BigDecimal LAST_PLACE = BigDecimal.valueOf(MAX_PLAYERS);
 

@@ -373,15 +373,31 @@ export class ScoresAdminPage {
     this.dirty.set(true);
   }
 
-  /** Whether another line can be added: a full form still has room while one of its lines is empty. */
+  protected readonly maxPlayers = MAX_PLAYERS;
+
+  /** Whether the game has all the players it can take; empty lines don't count. */
   protected readonly full = computed(
     () => this.rows().filter((row) => isUsed(row)).length >= MAX_PLAYERS
   );
 
   /** Adds a line for a player who isn't on the list yet, and puts the cursor in it. */
   protected addNewPlayer(): void {
-    const row = emptyRow({ kind: "new", riotId: "" });
-    this.rows.update((rows) => [...rows, row]);
+    const rows = this.rows();
+
+    // A form at its longest gives them its last empty line, so no line is past the last place.
+    const free =
+      rows.length < MAX_PLAYERS
+        ? undefined
+        : rows.findLast((each) => !isUsed(each));
+
+    const row: Row = {
+      ...(free ?? emptyRow()),
+      player: { kind: "new", riotId: "" },
+    };
+
+    this.rows.set(
+      free ? rows.map((each) => (each === free ? row : each)) : [...rows, row]
+    );
     this.dirty.set(true);
     afterNextRender(
       () => {
@@ -507,7 +523,9 @@ export class ScoresAdminPage {
       }
 
       case "tooMany": {
-        return this.#transloco.translate("adminScores.tooMany");
+        return this.#transloco.translate("adminScores.tooMany", {
+          max: MAX_PLAYERS,
+        });
       }
 
       case "riotId": {

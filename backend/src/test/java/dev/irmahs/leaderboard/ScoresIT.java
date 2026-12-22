@@ -365,6 +365,7 @@ class ScoresIT {
                 Arguments.of(SEASON + "/matches/1/games/6", kills.formatted(""), "Season 3 has up to 5 games a match"),
                 Arguments.of(GAME, "{\"lines\": []}", "A game needs at least one player; clear it to remove it"),
                 Arguments.of(GAME, "{}", "A game needs at least one player; clear it to remove it"),
+                Arguments.of(GAME, "{\"lines\": " + linesFor(21) + "}", "A game has at most 20 players"),
                 Arguments.of(GAME, "{\"lines\": [{\"riotId\": \"  \"}]}", "Each line needs a player"),
                 Arguments.of(GAME, "{\"lines\": [{\"stats\": {\"KILLS\": 3}}]}", "Each line needs a player"),
                 Arguments.of(
@@ -410,24 +411,8 @@ class ScoresIT {
 
     @Test
     void aGameHasTwentyPlayersAtMost() {
-        assertThat(put(GAME, "{\"lines\": " + linesFor(21) + "}"))
-                .hasStatus(400)
-                .bodyJson()
-                .extractingPath("$.detail")
-                .isEqualTo("A game has at most 20 players");
-        assertThat(flushed()
-                        .sql("SELECT count(*) FROM players")
-                        .query(Long.class)
-                        .single())
-                .isEqualTo(2);
-        assertThat(mvc.post()
-                        .uri(SEASON + "/bonus-check")
-                        .with(ADMIN)
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(linesFor(21).replaceAll("\"riotId\": \"[^\"]+\"", "")))
+        assertThat(call(HttpMethod.POST, SEASON + "/bonus-check", "[{}" + ",{}".repeat(20) + "]", ADMIN))
                 .hasStatus(400);
-
         assertThat(put(GAME, "{\"lines\": " + linesFor(20) + "}")).hasStatusOk();
     }
 

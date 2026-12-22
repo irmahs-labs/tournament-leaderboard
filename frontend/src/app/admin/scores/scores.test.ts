@@ -360,17 +360,32 @@ describe("Enter scores", () => {
   });
 
   it("adds no line past 20 players, and says why", async () => {
-    const line = SAVED.lines.slice(0, 1);
-
     await open("/org/alsace-arena/admin?match=1&game=1", {
       ...SAVED,
-      lines: Array.from({ length: 20 }, () => line).flat(),
+      lines: Array.from({ length: 20 }, () => SAVED.lines.slice(0, 1)).flat(),
     });
 
     expect(button("New player")?.disabled).toBeTruthy();
     expect(text(page.querySelector(".note"))).toBe(
       "A game has at most 20 players."
     );
+  });
+
+  it("adds a new player on the last empty line of a form at its longest", async () => {
+    await open("/org/alsace-arena/admin?match=1&game=1", {
+      ...SAVED,
+      lines: Array.from({ length: 19 }, () => SAVED.lines.slice(0, 1)).flat(),
+    });
+    button("New player")?.click();
+    harness.detectChanges();
+
+    expect(page.querySelectorAll("tbody tr")).toHaveLength(20);
+
+    button("New player")?.click();
+    harness.detectChanges();
+
+    expect(page.querySelectorAll("tbody tr")).toHaveLength(20);
+    expect(button("New player")?.disabled).toBeFalsy();
   });
 
   it("says a saved game is saved, the second time it's saved too", async () => {
