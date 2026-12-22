@@ -240,32 +240,120 @@ class ClaimsIT {
                 .hasStatus(403);
     }
 
-    @Test
-    void signingInWithTheExpectedEmailLinksThePlayerAndUsesTheEmailUp() {
+    /** Signs someone in after an admin typed their email on this player. */
+    private OidcLoginRequestPostProcessor invited(UUID player) {
         jdbc.sql("UPDATE players SET expected_email = 'newcomer@example.com' WHERE id = :id")
-                .param("id", wren)
+                .param("id", player)
                 .update();
-        // Forget the players loaded so far: sign-in reads Wren again, with the email just set.
+        // Forget the players loaded so far: the next request reads this one again, with its email.
         em.flush();
         em.clear();
-
         accounts.signIn(new GoogleProfile("google-newcomer", "Newcomer@Example.com", "Newcomer"));
         em.flush();
         em.clear();
+        return AdminTestSupport.as("google-newcomer");
+    }
 
-        assertThat(send(HttpMethod.GET, ORG + "/claim", null, AdminTestSupport.as("google-newcomer")))
+    private long waitingForAnEmail(UUID player) {
+        return jdbc.sql("SELECT count(*) FROM players WHERE id = :id AND expected_email IS NOT NULL")
+                .param("id", player)
+                .query(Long.class)
+                .single();
+    }
+
+    @Test
+    void signingInWithTheExpectedEmailOnlyInvites() {
+        OidcLoginRequestPostProcessor newcomer = invited(wren);
+
+        assertThat(send(HttpMethod.GET, "/api/me", null, newcomer)).bodyJson().isLenientlyEqualTo("""
+                        {"riotId": null, "memberships": [],
+                         "invitations": [{"playerId": "%s", "riotId": "Wren#EUW", "slug": "alsace-arena",
+                                          "organization": "Alsace Arena"}]}""".formatted(wren));
+        // The admins don't learn who it is, or that the account exists.
+        assertThat(send(HttpMethod.GET, ORG + "/admin/members", null, ADMIN))
+                .hasStatusOk()
+                .bodyText()
+                .doesNotContainIgnoringCase("newcomer");
+        assertThat(send(HttpMethod.GET, ORG + "/admin/players?q=wren", null, ADMIN))
+                .bodyJson()
+                .isLenientlyEqualTo("[{\"riotId\": \"Wren#EUW\", \"linked\": false}]");
+    }
+
+    @Test
+    void acceptingAnInvitationJoinsLinksThePlayerAndUsesTheEmailUp() {
+        OidcLoginRequestPostProcessor newcomer = invited(wren);
+
+        assertThat(send(HttpMethod.POST, "/api/me/invitations/" + wren, null, newcomer))
+                .hasStatus(204);
+        em.flush();
+        em.clear();
+
+        assertThat(send(HttpMethod.GET, ORG + "/claim", null, newcomer))
                 .bodyJson()
                 .isLenientlyEqualTo("{\"member\": true, \"linked\": {\"riotId\": \"Wren#EUW\"}}");
-        assertThat(send(HttpMethod.GET, "/api/me", null, AdminTestSupport.as("google-newcomer")))
+        assertThat(send(HttpMethod.GET, "/api/me", null, newcomer)).bodyJson().isLenientlyEqualTo("""
+                        {"riotId": "Wren#EUW", "invitations": [],
+                         "memberships": [{"slug": "alsace-arena", "role": "PLAYER", "playerId": "%s"}]}""".formatted(wren));
+        assertThat(waitingForAnEmail(wren)).isZero();
+        assertThat(send(HttpMethod.POST, "/api/me/invitations/" + wren, null, newcomer))
+                .hasStatus(404);
+    }
+
+    @Test
+    void decliningAnInvitationChangesNothingButTheEmail() {
+        OidcLoginRequestPostProcessor newcomer = invited(wren);
+
+        assertThat(send(HttpMethod.DELETE, "/api/me/invitations/" + wren, null, newcomer))
+                .hasStatus(204);
+        em.flush();
+        em.clear();
+
+        assertThat(waitingForAnEmail(wren)).isZero();
+        assertThat(send(HttpMethod.GET, "/api/me", null, newcomer))
                 .bodyJson()
-                .isLenientlyEqualTo(
-                        "{\"memberships\": [{\"slug\": \"alsace-arena\", \"role\": \"PLAYER\", \"playerId\": \"" + wren
-                                + "\"}]}");
-        assertThat(jdbc.sql("SELECT count(*) FROM players WHERE id = :id AND expected_email IS NULL")
-                        .param("id", wren)
-                        .query(Long.class)
-                        .single())
-                .isEqualTo(1);
+                .isLenientlyEqualTo("{\"riotId\": null, \"memberships\": [], \"invitations\": []}");
+    }
+
+    @Test
+    void onlyThePersonInvitedCanAnswer() {
+        invited(wren);
+
+        for (HttpMethod method : List.of(HttpMethod.POST, HttpMethod.DELETE)) {
+            assertThat(send(method, "/api/me/invitations/" + wren, null, NOBODY))
+                    .hasStatus(404);
+            assertThat(send(method, "/api/me/invitations/" + kestrel, null, NOBODY))
+                    .hasStatus(404);
+            assertThat(send(method, "/api/me/invitations/" + wren, null, null)).hasStatus(401);
+        }
+        assertThat(waitingForAnEmail(wren)).isEqualTo(1);
+    }
+
+    @Test
+    void aSuspendedOrganisationInvitesNobody() {
+        OidcLoginRequestPostProcessor newcomer = invited(wren);
+        jdbc.sql("UPDATE organizations SET status = 'SUSPENDED' WHERE slug = 'alsace-arena'")
+                .update();
+
+        assertThat(send(HttpMethod.GET, "/api/me", null, newcomer))
+                .bodyJson()
+                .isLenientlyEqualTo("{\"invitations\": []}");
+        assertThat(send(HttpMethod.POST, "/api/me/invitations/" + wren, null, newcomer))
+                .hasStatus(404);
+    }
+
+    @Test
+    void aProfileTakenMeanwhileCantBeAccepted() throws Exception {
+        OidcLoginRequestPostProcessor newcomer = invited(kestrel);
+        claim(kestrel, PLAYER);
+        send(HttpMethod.POST, ORG + "/admin/claims/" + waitingClaimId() + "/accept", null, ADMIN);
+        em.flush();
+        em.clear();
+
+        assertThat(send(HttpMethod.GET, "/api/me", null, newcomer))
+                .bodyJson()
+                .isLenientlyEqualTo("{\"invitations\": []}");
+        assertThat(send(HttpMethod.POST, "/api/me/invitations/" + kestrel, null, newcomer))
+                .hasStatus(404);
     }
 
     @Test

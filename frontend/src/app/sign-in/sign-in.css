@@ -25,6 +25,12 @@
   color: var(--text);
 }
 
+.invited {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+}
+
 .google {
   display: flex;
   align-items: center;

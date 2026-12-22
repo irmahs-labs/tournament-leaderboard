@@ -20,6 +20,16 @@ export interface Membership {
   playerId: string | null;
 }
 
+/** A player profile an admin made for the signed-in person's email, to accept or decline. */
+export interface Invitation {
+  playerId: string;
+  riotId: string;
+  /** The organisation's address. */
+  slug: string;
+  /** The organisation's name. */
+  organization: string;
+}
+
 /** The signed-in person, from `GET /api/me`. */
 export interface Me {
   email: string;
@@ -31,6 +41,8 @@ export interface Me {
   memberships: Membership[];
   /** Organisations they belong to that the platform admin suspended: hidden, but members are told. */
   suspended: Membership[];
+  /** Missing from the previous version's answer, while a deploy replaces it. */
+  invitations?: Invitation[];
 }
 
 const RETURN_KEY = "signInReturnTo";

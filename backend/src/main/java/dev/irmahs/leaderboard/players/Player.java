@@ -40,7 +40,7 @@ public class Player {
 
     private String discordUsername;
 
-    /** A Google email typed in advance: whoever signs in with it first is linked. Admins only. */
+    /** A Google email typed in advance: whoever has it is invited to take the profile. Admins only. */
     private String expectedEmail;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -106,7 +106,7 @@ public class Player {
     /** An alias as an admin types it. */
     public record NewAlias(String alias, AliasKind kind) {}
 
-    /** Nothing forgets it, once it's been used or it's no longer wanted. */
+    /** Nothing forgets it, once it's been accepted or declined, or it's no longer wanted. */
     public void expectEmail(String email) {
         this.expectedEmail = email;
     }

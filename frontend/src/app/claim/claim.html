@@ -17,7 +17,12 @@
     {{ action.outcome()?.text }}
   </p>
 
-  @if (state.error()) {
+  @if (invitation(); as invited) {
+  <p class="panel notice">
+    {{ t("claim.invited", { riotId: invited.riotId }) }}
+    <a routerLink="/account">{{ t("signIn.seeInvitations") }}</a>
+  </p>
+  } @if (state.error()) {
   <p class="panel notice" role="alert">{{ t("claim.failed") }}</p>
   } @else if (state.hasValue()) { @let mine = state.value(); @if (!mine.member)
   {

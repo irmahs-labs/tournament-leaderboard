@@ -83,6 +83,15 @@ export class ClaimPage {
     () => this.#session.me()?.riotId ?? null
   );
 
+  /** The profile an admin here made for their email, which they can accept instead of claiming. */
+  protected readonly invitation = computed(() =>
+    this.#session
+      .me()
+      ?.invitations?.find(
+        (each) => each.slug === this.current.organization()?.slug
+      )
+  );
+
   protected readonly action = new AdminAction((status) =>
     this.#transloco.translate(
       status === 409 ? "claim.conflict" : "claim.failed"

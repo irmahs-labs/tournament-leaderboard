@@ -14,6 +14,53 @@
     {{ action.outcome()?.text }}
   </p>
 
+  @if (me.invitations?.length) {
+  <section class="panel block" aria-labelledby="invitations-title">
+    <h2 class="heading" id="invitations-title">
+      {{ t("account.invitations") }}
+    </h2>
+    <p class="muted">{{ t("account.invitationsHelp") }}</p>
+    <ul class="orgs invitations">
+      @for (invitation of me.invitations; track invitation.playerId) {
+      <li>
+        <span class="logo" aria-hidden="true"
+          >{{ initials(invitation.organization) }}</span
+        >
+        <div class="org-text">
+          <strong>{{ invitation.organization }}</strong>
+          <span class="muted small"
+            >{{ t("account.invitationAs", { riotId: invitation.riotId })
+            }}</span
+          >
+        </div>
+        <div class="actions">
+          <button
+            type="button"
+            class="button small-button"
+            [disabled]="action.busy()"
+            (click)="answer(invitation, true)"
+          >
+            {{ t("account.accept") }}<span class="visually-hidden">
+              {{ invitation.organization }}</span
+            >
+          </button>
+          <button
+            type="button"
+            class="button-ghost small-button"
+            [disabled]="action.busy()"
+            (click)="answer(invitation, false)"
+          >
+            {{ t("account.decline") }}<span class="visually-hidden">
+              {{ invitation.organization }}</span
+            >
+          </button>
+        </div>
+      </li>
+      }
+    </ul>
+  </section>
+  }
+
   <section class="panel block" aria-labelledby="profile-title">
     <h2 class="heading" id="profile-title">{{ t("account.profile") }}</h2>
     <div class="who">

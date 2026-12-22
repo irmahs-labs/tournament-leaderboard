@@ -16,7 +16,7 @@ public interface PlayerRepository extends JpaRepository<Player, UUID> {
 
     List<Player> findByOrganizationIdOrderByRiotId(UUID organizationId);
 
-    /** The players, in any organisation, waiting for someone to sign in with this email. */
+    /** The players, in any organisation, waiting for the person with this email. */
     List<Player> findByExpectedEmailIgnoreCase(String email);
 
     /**

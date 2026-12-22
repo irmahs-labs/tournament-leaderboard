@@ -166,7 +166,8 @@ class SignInIT {
                          "memberships": [{"slug": "alsace-arena", "name": "Alsace Arena", "role": "ADMIN", "owner": true,
                                           "playerId": null}],
                          "suspended": [{"slug": "closed-bar", "name": "Closed Bar", "role": "ADMIN", "owner": false,
-                                        "playerId": null}]}""");
+                                        "playerId": null}],
+                         "invitations": []}""");
     }
 
     @Test

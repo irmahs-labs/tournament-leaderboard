@@ -52,6 +52,7 @@ export const ME: Me = {
   discordUsername: null,
   displayName: "Camille Martin",
   email: "camille@example.com",
+  invitations: [],
   memberships: [
     {
       name: "Alsace Arena",

@@ -1,14 +1,13 @@
 package dev.irmahs.leaderboard.accounts;
 
 import dev.irmahs.leaderboard.accounts.AccessProperties.InitialMember;
+import dev.irmahs.leaderboard.accounts.InvitationService.Invitation;
 import dev.irmahs.leaderboard.members.MemberRole;
 import dev.irmahs.leaderboard.members.Membership;
 import dev.irmahs.leaderboard.members.OrganizationMember;
 import dev.irmahs.leaderboard.members.OrganizationMemberRepository;
 import dev.irmahs.leaderboard.organizations.Organization;
 import dev.irmahs.leaderboard.organizations.OrganizationService;
-import dev.irmahs.leaderboard.players.Player;
-import dev.irmahs.leaderboard.players.PlayerRepository;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -32,18 +31,15 @@ public class AccountService {
     private final OrganizationMemberRepository members;
     private final OrganizationService organizations;
     private final AccessProperties access;
-    private final PlayerRepository players;
-    private final IdentityService identity;
+    private final InvitationService invitations;
 
     AccountService(
             AppUserRepository users,
             OrganizationMemberRepository members,
             OrganizationService organizations,
             AccessProperties access,
-            PlayerRepository players,
-            IdentityService identity) {
-        this.players = players;
-        this.identity = identity;
+            InvitationService invitations) {
+        this.invitations = invitations;
         this.users = users;
         this.members = members;
         this.organizations = organizations;
@@ -72,31 +68,7 @@ public class AccountService {
                             organization -> join(user.getId(), organization.getId(), initial),
                             () -> log.warn("Initial member for {}: there's no such organisation", initial.slug()));
         }
-        for (Player player : players.findByExpectedEmailIgnoreCase(profile.email())) {
-            linkExpected(user.getId(), player);
-        }
         return user;
-    }
-
-    /**
-     * Someone signed in with the email an admin typed on a player: they join as a player if they
-     * aren't a member, and are linked to it unless they or the player already are. The email is
-     * then used up.
-     */
-    private void linkExpected(UUID userId, Player player) {
-        UUID organizationId = player.getOrganizationId();
-        if (organizations.findActive(organizationId).isEmpty()) {
-            return;
-        }
-        OrganizationMember member = members.findById(new OrganizationMember.Key(userId, organizationId))
-                .orElseGet(() -> members.save(OrganizationMember.player(userId, organizationId)));
-        if (member.getPlayerId() == null
-                && !members.existsByOrganizationIdAndPlayerId(organizationId, player.getId())) {
-            member.linkPlayer(player.getId());
-            player.expectEmail(null);
-            identity.linked(userId, player);
-            log.info("Linked a member to their player by the email expected for it");
-        }
     }
 
     private void join(UUID userId, UUID organizationId, InitialMember initial) {
@@ -140,7 +112,8 @@ public class AccountService {
                         user.getRiotId(),
                         user.getDiscordUsername(),
                         members.findMemberships(user.getId()),
-                        members.findSuspendedMemberships(user.getId())));
+                        members.findSuspendedMemberships(user.getId()),
+                        invitations.waitingFor(user)));
     }
 
     /**
@@ -204,6 +177,7 @@ public class AccountService {
      * @param memberships the active organisations they belong to
      * @param suspended the organisations they belong to that the platform admin suspended: their
      *     pages are hidden, but members are told why
+     * @param invitations the player profiles an admin made for their email, to accept or decline
      */
     public record Me(
             String email,
@@ -212,5 +186,6 @@ public class AccountService {
             String riotId,
             String discordUsername,
             List<Membership> memberships,
-            List<Membership> suspended) {}
+            List<Membership> suspended,
+            List<Invitation> invitations) {}
 }

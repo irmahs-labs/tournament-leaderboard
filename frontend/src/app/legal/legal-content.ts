@@ -192,9 +192,9 @@ const EN: Record<LegalPageId, LegalDocument> = {
             ],
             [
               "Players of a tournament",
-              "The Google email address an admin expects a player to sign in with, if they add one. Only the organisation's admins see it.",
-              "Linking the player's profile to their account when they first sign in with that address. Legitimate interest of the organisers (article 6(1)(f)).",
-              "Until the admins remove it, or until you object.",
+              "The Google email address of a player, if an admin adds it to invite them. Only the organisation's admins see it, and they don't learn whether an account uses it until the player accepts.",
+              "Inviting the player, once they sign in with that address, to link the profile to their account. Legitimate interest of the organisers (article 6(1)(f)).",
+              "Until the player accepts or declines, the admins remove it, or you object.",
             ],
             [
               "Players who sign in",
@@ -502,9 +502,9 @@ const FR: Record<LegalPageId, LegalDocument> = {
             ],
             [
               "Joueurs d'un tournoi",
-              "L'adresse e-mail Google avec laquelle un administrateur attend qu'un joueur se connecte, s'il en ajoute une. Seuls les administrateurs de l'organisation la voient.",
-              "Relier le profil du joueur à son compte quand il se connecte pour la première fois avec cette adresse. Intérêt légitime des organisateurs (article 6(1)(f)).",
-              "Jusqu'à ce que les administrateurs la retirent, ou jusqu'à votre opposition.",
+              "L'adresse e-mail Google d'un joueur, si un administrateur l'ajoute pour l'inviter. Seuls les administrateurs de l'organisation la voient, et ils ne savent pas si un compte l'utilise tant que le joueur n'a pas accepté.",
+              "Inviter le joueur, une fois connecté avec cette adresse, à lier le profil à son compte. Intérêt légitime des organisateurs (article 6(1)(f)).",
+              "Jusqu'à ce que le joueur accepte ou refuse, que les administrateurs la retirent, ou que vous vous y opposiez.",
             ],
             [
               "Joueurs qui se connectent",
@@ -665,4 +665,4 @@ export const LEGAL: Record<Language, Record<LegalPageId, LegalDocument>> = {
 };
 
 /** When the legal pages last changed, as YYYY-MM-DD. */
-export const UPDATED = "2026-12-02";
+export const UPDATED = "2026-12-22";
