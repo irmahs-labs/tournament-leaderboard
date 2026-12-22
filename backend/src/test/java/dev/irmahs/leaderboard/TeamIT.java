@@ -105,11 +105,13 @@ class TeamIT {
 
     /** Invites this email as the admin, and writes it to the database; answers the code. */
     private String invite(String email) {
-        byte[] answer = send(HttpMethod.POST, ADMIN_API + "/invites", inviteBody(email, 60), ADMIN)
-                .getResponse()
-                .getContentAsByteArray();
+        return code(send(HttpMethod.POST, ADMIN_API + "/invites", inviteBody(email, 60), ADMIN));
+    }
+
+    private String code(MvcTestResult invited) {
         em.flush();
-        return JsonPath.parse(new String(answer, StandardCharsets.UTF_8)).read("$.code");
+        return JsonPath.parse(new String(invited.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8))
+                .read("$.code");
     }
 
     private static String inviteBody(String email, int minutes) {
@@ -272,6 +274,50 @@ class TeamIT {
                 .extractingPath("$.members")
                 .asArray()
                 .hasSize(2);
+    }
+
+    @Test
+    void theInvitesOfAnAdminRemovedOrMadeAPlayerStopWorking() {
+        String fromAdmin = invite("guest@example.com");
+        assertThat(send(HttpMethod.DELETE, ADMIN_API + "/members/" + admin, null, OWNER))
+                .hasStatus(204);
+        em.flush();
+
+        assertThat(join(HttpMethod.POST, "/api/invites/" + fromAdmin + "/accept", GUEST))
+                .hasStatus(410);
+        assertThat(send(HttpMethod.GET, ADMIN_API + "/members", null, OWNER))
+                .bodyJson()
+                .extractingPath("$.invites")
+                .asArray()
+                .isEmpty();
+
+        String fromOwner =
+                code(send(HttpMethod.POST, ADMIN_API + "/invites", inviteBody("admin@example.com", 60), OWNER));
+        assertThat(join(HttpMethod.POST, "/api/invites/" + fromOwner + "/accept", ADMIN))
+                .hasStatusOk();
+        String again = invite("guest@example.com");
+        String kept = code(send(HttpMethod.POST, ADMIN_API + "/invites", inviteBody("nobody@example.com", 60), OWNER));
+        assertThat(send(HttpMethod.PUT, ADMIN_API + "/members/" + admin + "/role", "{\"role\": \"PLAYER\"}", OWNER))
+                .hasStatus(204);
+        em.flush();
+
+        assertThat(join(HttpMethod.POST, "/api/invites/" + again + "/accept", GUEST))
+                .hasStatus(410);
+        assertThat(join(HttpMethod.POST, "/api/invites/" + kept + "/accept", NOBODY))
+                .as("another admin's invite")
+                .hasStatusOk();
+    }
+
+    @Test
+    void anAdminFromTheConfigurationStaysRemoved() {
+        assertThat(send(HttpMethod.DELETE, ADMIN_API + "/members/" + admin, null, OWNER))
+                .hasStatus(204);
+        em.flush();
+
+        accounts.signIn(new GoogleProfile("google-admin", "admin@example.com", "Admin"));
+        em.flush();
+
+        assertThat(send(HttpMethod.GET, ADMIN_API + "/members", null, ADMIN)).hasStatus(403);
     }
 
     @Test

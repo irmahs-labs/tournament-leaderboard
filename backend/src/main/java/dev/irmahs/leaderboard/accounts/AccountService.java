@@ -52,18 +52,16 @@ public class AccountService {
 
     /**
      * Creates the account at someone's first sign-in, then keeps it up to date with Google's
-     * details. Adds them to any organisation the configuration lists them for, if they're not
-     * a member yet.
+     * details. Adds them to any organisation the configuration lists them for, while it has no owner.
      */
     @Transactional
     public AppUser signIn(GoogleProfile profile) {
-        boolean platformAdmin = access.isPlatformAdmin(profile.email());
         AppUser user = users.findByGoogleSub(profile.sub())
                 .map(existing -> {
-                    existing.update(profile, platformAdmin);
+                    existing.update(profile);
                     return existing;
                 })
-                .orElseGet(() -> users.save(new AppUser(profile, platformAdmin)));
+                .orElseGet(() -> users.save(new AppUser(profile)));
         users.flush();
         for (InitialMember initial : access.initialMembershipsOf(profile.email())) {
             organizations
@@ -103,14 +101,29 @@ public class AccountService {
         if (members.existsById(new OrganizationMember.Key(userId, organizationId))) {
             return;
         }
-        if (initial.owner() && !members.existsByOrganizationIdAndOwnerTrue(organizationId)) {
-            members.save(OrganizationMember.owner(userId, organizationId));
-        } else {
-            if (initial.owner()) {
-                log.warn("{} already has an owner: adding the initial owner as an admin", initial.slug());
-            }
-            members.save(OrganizationMember.admin(userId, organizationId));
+        // Once there's an owner, admins are chosen on the Members screen: one removed there stays removed.
+        if (members.existsByOrganizationIdAndOwnerTrue(organizationId)) {
+            log.info("Skipped an initial member of {}: it has an owner, who invites its admins", initial.slug());
+            return;
         }
+        members.save(
+                initial.owner()
+                        ? OrganizationMember.owner(userId, organizationId)
+                        : OrganizationMember.admin(userId, organizationId));
+    }
+
+    /**
+     * Whether this account is a platform admin. Asked of the server's list each time rather than kept
+     * with the account, so someone taken off the list stops being one at the next deploy.
+     */
+    public boolean isPlatformAdmin(AppUser user) {
+        return access.isPlatformAdmin(user.getEmail());
+    }
+
+    /** Whether the account with this Google id is a platform admin; nobody is without an account. */
+    @Transactional(readOnly = true)
+    public boolean isPlatformAdmin(String googleSub) {
+        return users.findByGoogleSub(googleSub).filter(this::isPlatformAdmin).isPresent();
     }
 
     /**
@@ -122,7 +135,7 @@ public class AccountService {
         return users.findByGoogleSub(googleSub)
                 .flatMap(user -> organizations
                         .findActive(slug)
-                        .map(organization -> user.isPlatformAdmin()
+                        .map(organization -> isPlatformAdmin(user)
                                 || members.findById(new OrganizationMember.Key(user.getId(), organization.getId()))
                                         .filter(member -> member.getRole() == MemberRole.ADMIN)
                                         .isPresent()))
@@ -136,7 +149,7 @@ public class AccountService {
                 .map(user -> new Me(
                         user.getEmail(),
                         user.getDisplayName(),
-                        user.isPlatformAdmin(),
+                        isPlatformAdmin(user),
                         user.getRiotId(),
                         user.getDiscordUsername(),
                         members.findMemberships(user.getId()),

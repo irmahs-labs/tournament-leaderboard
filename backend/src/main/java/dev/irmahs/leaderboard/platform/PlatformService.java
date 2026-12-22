@@ -152,7 +152,7 @@ public class PlatformService {
     }
 
     private void requirePlatformAdmin(String googleSub) {
-        if (!accounts.user(googleSub).map(AppUser::isPlatformAdmin).orElse(false)) {
+        if (!accounts.isPlatformAdmin(googleSub)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Platform admins only");
         }
     }

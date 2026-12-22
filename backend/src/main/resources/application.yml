@@ -54,7 +54,7 @@ leaderboard:
     # Google emails, separated by commas. A platform admin can suspend any organisation.
     platform-admins: ${PLATFORM_ADMINS:}
     # slug:OWNER:email or slug:ADMIN:email, separated by commas: made a member of that
-    # organisation when they sign in. How the first admins of an organisation are made.
+    # organisation when they sign in, until it has an owner. How its first admins are made.
     initial-members: ${INITIAL_MEMBERS:}
   # Requests per minute from one address (Cloudflare's CF-Connecting-IP), answered 429 beyond:
   # Google sign-in starts and ends, API changes, API reads. See RateLimitFilter.

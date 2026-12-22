@@ -32,25 +32,21 @@ public class AppUser {
 
     private String discordUsername;
 
-    @Column(name = "is_platform_admin", nullable = false)
-    private boolean platformAdmin;
-
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
     protected AppUser() {}
 
     /** The account of someone signing in for the first time. */
-    AppUser(GoogleProfile profile, boolean platformAdmin) {
+    AppUser(GoogleProfile profile) {
         this.googleSub = profile.sub();
-        update(profile, platformAdmin);
+        update(profile);
     }
 
     /** Takes the latest details from Google, which the person may have changed there. */
-    void update(GoogleProfile profile, boolean platformAdmin) {
+    void update(GoogleProfile profile) {
         this.email = profile.email();
         this.displayName = profile.name();
-        this.platformAdmin = platformAdmin;
     }
 
     /** The Riot ID and Discord username that follow the person to every organisation. */
@@ -81,10 +77,6 @@ public class AppUser {
 
     public String getDisplayName() {
         return displayName;
-    }
-
-    public boolean isPlatformAdmin() {
-        return platformAdmin;
     }
 
     public Instant getCreatedAt() {
