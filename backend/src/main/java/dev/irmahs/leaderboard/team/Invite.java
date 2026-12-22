@@ -16,17 +16,11 @@ import org.hibernate.type.SqlTypes;
 
 /**
  * A code that adds someone to an organisation. Only a hash of the code is kept, so the database
- * can't give a working code back. A personal invite makes one Google account an admin, once.
+ * can't give a working code back. It makes one Google account an admin, once.
  */
 @Entity
 @Table(name = "organization_invites")
 public class Invite {
-
-    /** Who can use a code: one Google account (personal), or anyone who has it (shared). */
-    public enum Kind {
-        PERSONAL,
-        SHARED
-    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -35,17 +29,23 @@ public class Invite {
     @Column(nullable = false, updatable = false)
     private UUID organizationId;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false, updatable = false)
-    private Kind kind;
-
-    /** For a personal invite, the only Google email that can use it. */
+    /** The only Google email that can use it. */
     @Column(updatable = false)
     private String email;
 
+    // The table also allows codes to share, for players and for several uses. Nothing makes those,
+    // so these three never change.
+
+    @Column(nullable = false, updatable = false)
+    private String kind = "PERSONAL";
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, updatable = false)
-    private MemberRole role;
+    private MemberRole role = MemberRole.ADMIN;
+
+    @JdbcTypeCode(SqlTypes.SMALLINT)
+    @Column(updatable = false)
+    private Integer maxUses = 1;
 
     @Column(nullable = false, unique = true, updatable = false)
     private byte[] codeHash;
@@ -59,10 +59,6 @@ public class Invite {
     @Column(nullable = false, updatable = false)
     private Instant expiresAt;
 
-    /** How many times it can be used; empty means no limit. */
-    @JdbcTypeCode(SqlTypes.SMALLINT)
-    private Integer maxUses;
-
     @JdbcTypeCode(SqlTypes.SMALLINT)
     @Column(nullable = false)
     private int useCount;
@@ -71,20 +67,13 @@ public class Invite {
 
     protected Invite() {}
 
-    private Invite(UUID organizationId, String email, byte[] codeHash, UUID invitedBy, Instant expiresAt) {
+    /** An invite for one Google account to become an admin, usable once. */
+    Invite(UUID organizationId, String email, byte[] codeHash, UUID invitedBy, Instant expiresAt) {
         this.organizationId = organizationId;
-        this.kind = Kind.PERSONAL;
         this.email = email;
-        this.role = MemberRole.ADMIN;
         this.codeHash = codeHash;
         this.invitedBy = invitedBy;
         this.expiresAt = expiresAt;
-        this.maxUses = 1;
-    }
-
-    /** An invite for one Google account to become an admin, usable once. */
-    static Invite personal(UUID organizationId, String email, byte[] codeHash, UUID invitedBy, Instant expiresAt) {
-        return new Invite(organizationId, email, codeHash, invitedBy, expiresAt);
     }
 
     /** What the invite is at this moment: usable, or why not. */
@@ -92,14 +81,14 @@ public class Invite {
         if (revokedAt != null) {
             return InviteState.REVOKED;
         }
-        if (maxUses != null && useCount >= maxUses) {
+        if (useCount > 0) {
             return InviteState.USED;
         }
         return now.isBefore(expiresAt) ? InviteState.VALID : InviteState.EXPIRED;
     }
 
     void use() {
-        useCount++;
+        useCount = 1;
     }
 
     void revoke(Instant at) {
@@ -114,10 +103,6 @@ public class Invite {
 
     public UUID getOrganizationId() {
         return organizationId;
-    }
-
-    public Kind getKind() {
-        return kind;
     }
 
     public String getEmail() {

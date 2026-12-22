@@ -115,7 +115,7 @@ public class TeamService {
         UUID inviter = accounts.user(inviterSub).map(AppUser::getId).orElse(null);
         String code = InviteCodes.generate();
         Instant expiresAt = Instant.now().plus(Duration.ofMinutes(input.expiresInMinutes()));
-        Invite invite = invites.save(Invite.personal(
+        Invite invite = invites.save(new Invite(
                 organization.getId(), email, InviteCodes.hash(InviteCodes.normalize(code)), inviter, expiresAt));
         events.publishEvent(new AdminChanged(organization.getId(), "ADMIN_INVITED", Map.of("email", email)));
         return new NewInvite(invite.getId(), code, email, expiresAt);

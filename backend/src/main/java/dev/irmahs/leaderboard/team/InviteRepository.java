@@ -13,7 +13,7 @@ interface InviteRepository extends JpaRepository<Invite, UUID> {
 
     Optional<Invite> findByCodeHash(byte[] codeHash);
 
-    /** The same invite, its row locked until the transaction ends, so two people can't both use the last place. */
+    /** The same invite, its row locked until the transaction ends, so it can't be used twice at once. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select invite from Invite invite where invite.codeHash = :codeHash")
     Optional<Invite> findForUpdate(byte[] codeHash);
@@ -22,7 +22,7 @@ interface InviteRepository extends JpaRepository<Invite, UUID> {
     @Query("""
             select invite from Invite invite
             where invite.organizationId = :organizationId and invite.revokedAt is null
-            and invite.expiresAt > :now and (invite.maxUses is null or invite.useCount < invite.maxUses)
+            and invite.expiresAt > :now and invite.useCount = 0
             order by invite.expiresAt
             """)
     List<Invite> findWaiting(UUID organizationId, Instant now);
