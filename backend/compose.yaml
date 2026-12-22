@@ -9,3 +9,9 @@ services:
       POSTGRES_PASSWORD: leaderboard
     ports:
       - "5432"
+    # Named, so the data outlives the container (it survives `docker system prune`).
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:
