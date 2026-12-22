@@ -13,6 +13,7 @@ import java.net.http.HttpRequest.BodyPublisher;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -59,20 +60,19 @@ class RequestSizeIT {
         cookie = session.getName() + "=" + session.getValue() + "; XSRF-TOKEN=token";
     }
 
-    private HttpRequest.Builder request(String path) {
-        return HttpRequest.newBuilder(URI.create("http://localhost:" + port + path));
-    }
-
-    private HttpResponse<String> send(HttpRequest.Builder request) throws Exception {
-        return http.send(request.build(), BodyHandlers.ofString());
-    }
-
     private HttpResponse<String> put(String path, String type, BodyPublisher body) throws Exception {
-        return send(request(path)
+        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .header("Cookie", cookie)
                 .header("X-XSRF-TOKEN", "token")
                 .header("Content-Type", type)
-                .PUT(body));
+                .PUT(body)
+                .build();
+        return http.send(request, BodyHandlers.ofString());
+    }
+
+    /** A body sent in chunks, without saying its size. */
+    private static BodyPublisher chunked(String json) {
+        return BodyPublishers.ofInputStream(() -> new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
     }
 
     @Test
@@ -93,8 +93,7 @@ class RequestSizeIT {
     void aBodyThatDoesNotSayItsSizeIsCounted(String path, String type, int status) throws Exception {
         String json = "{\"riotId\": \"" + "a".repeat(LIMIT * 3) + "\"}";
 
-        HttpResponse<String> refused =
-                put(path, type, BodyPublishers.ofInputStream(() -> new ByteArrayInputStream(json.getBytes())));
+        HttpResponse<String> refused = put(path, type, chunked(json));
         assertThat(refused.statusCode()).as(refused.body()).isEqualTo(status);
         assertThat(refused.body()).containsAnyOf("At most 1 MB a request", "Failed to read request");
     }
@@ -105,12 +104,11 @@ class RequestSizeIT {
         assertThat(put("/api/orgs/nowhere/admin/logo", "image/png", BodyPublishers.ofByteArray(new byte[LIMIT]))
                         .statusCode())
                 .isEqualTo(403);
-        assertThat(put(
-                                "/api/me/identity",
-                                "application/json",
-                                BodyPublishers.ofInputStream(
-                                        () -> new ByteArrayInputStream("{\"riotId\": \"Wren#EUW\"}".getBytes())))
+        assertThat(put("/api/me/identity", "application/json", chunked("{\"riotId\": \"Éperon#EUW\"}"))
                         .statusCode())
                 .isEqualTo(200);
+        assertThat(accounts.requireUser("google-limits").getRiotId())
+                .as("read as UTF-8")
+                .isEqualTo("Éperon#EUW");
     }
 }

@@ -1,11 +1,8 @@
 package dev.irmahs.leaderboard.security;
 
 import jakarta.servlet.FilterChain;
-import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.springframework.core.Ordered;
@@ -16,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.util.ContentCachingRequestWrapper;
 
 /**
  * Refuses a request body over 1 MB. Spring reads a body whole, into memory, before it checks who may
@@ -26,7 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Order(Ordered.HIGHEST_PRECEDENCE + 20)
 class RequestSizeFilter extends OncePerRequestFilter {
 
-    static final int MAX_BYTES = 1024 * 1024;
+    private static final int MAX_BYTES = 1024 * 1024;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
@@ -43,60 +41,16 @@ class RequestSizeFilter extends OncePerRequestFilter {
         chain.doFilter(chunked ? new CountedRequest(request) : request, response);
     }
 
-    private static final class CountedRequest extends HttpServletRequestWrapper {
+    /** Counts what is read of the body, through the copy Spring's wrapper keeps of it: 1 MB at most. */
+    private static final class CountedRequest extends ContentCachingRequestWrapper {
 
         CountedRequest(HttpServletRequest request) {
-            super(request);
+            super(request, MAX_BYTES);
         }
 
         @Override
-        public ServletInputStream getInputStream() throws IOException {
-            return new CountedBody(super.getInputStream());
-        }
-    }
-
-    private static final class CountedBody extends ServletInputStream {
-
-        private final ServletInputStream body;
-        private long count;
-
-        CountedBody(ServletInputStream body) {
-            this.body = body;
-        }
-
-        private int counted(int read) {
-            count += Math.max(read, 0);
-            if (count > MAX_BYTES) {
-                throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "At most 1 MB a request");
-            }
-            return read;
-        }
-
-        @Override
-        public int read() throws IOException {
-            int next = body.read();
-            counted(next < 0 ? 0 : 1);
-            return next;
-        }
-
-        @Override
-        public int read(byte[] into, int offset, int length) throws IOException {
-            return counted(body.read(into, offset, length));
-        }
-
-        @Override
-        public boolean isFinished() {
-            return body.isFinished();
-        }
-
-        @Override
-        public boolean isReady() {
-            return body.isReady();
-        }
-
-        @Override
-        public void setReadListener(ReadListener listener) {
-            body.setReadListener(listener);
+        protected void handleContentOverflow(int limit) {
+            throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "At most 1 MB a request");
         }
     }
 }
