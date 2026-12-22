@@ -1,11 +1,11 @@
 package dev.irmahs.leaderboard.rosters;
 
 import dev.irmahs.leaderboard.openapi.Refuses;
-import dev.irmahs.leaderboard.rosters.RosterService.Answer;
-import dev.irmahs.leaderboard.rosters.RosterService.MyMatches;
-import dev.irmahs.leaderboard.rosters.RosterService.PlanInput;
+import dev.irmahs.leaderboard.rosters.MyMatchesService.Answer;
+import dev.irmahs.leaderboard.rosters.MyMatchesService.MyMatches;
 import dev.irmahs.leaderboard.rosters.RosterService.Roster;
-import dev.irmahs.leaderboard.rosters.RosterService.Schedule;
+import dev.irmahs.leaderboard.rosters.ScheduleService.PlanInput;
+import dev.irmahs.leaderboard.rosters.ScheduleService.Schedule;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
@@ -29,17 +29,21 @@ public class RosterController {
 
     private static final String ADMIN = "/api/orgs/{slug}/admin";
 
+    private final ScheduleService schedules;
     private final RosterService rosters;
+    private final MyMatchesService myMatches;
 
-    RosterController(RosterService rosters) {
+    RosterController(ScheduleService schedules, RosterService rosters, MyMatchesService myMatches) {
+        this.schedules = schedules;
         this.rosters = rosters;
+        this.myMatches = myMatches;
     }
 
     /** The season's schedule: every match, planned or not. */
     @GetMapping(ADMIN + "/seasons/{number}/schedule")
     @PreAuthorize("@orgAccess.isAdmin(#slug, authentication)")
     public Schedule schedule(@PathVariable String slug, @PathVariable int number) {
-        return rosters.schedule(slug, number);
+        return schedules.schedule(slug, number);
     }
 
     /**
@@ -55,7 +59,7 @@ public class RosterController {
             @PathVariable int number,
             @PathVariable int match,
             @RequestBody PlanInput input) {
-        return rosters.plan(slug, number, match, input);
+        return schedules.plan(slug, number, match, input);
     }
 
     /**
@@ -156,7 +160,7 @@ public class RosterController {
     @GetMapping("/api/orgs/{slug}/me/matches")
     @Refuses(status = 403, when = "Not a member of the organisation")
     public MyMatches mine(@PathVariable String slug, @AuthenticationPrincipal OidcUser user) {
-        return rosters.mine(slug, user.getSubject());
+        return myMatches.mine(slug, user.getSubject());
     }
 
     /**
@@ -173,7 +177,7 @@ public class RosterController {
             @PathVariable int match,
             @RequestBody AnswerInput input,
             @AuthenticationPrincipal OidcUser user) {
-        return rosters.answer(slug, user.getSubject(), match, input.answer());
+        return myMatches.answer(slug, user.getSubject(), match, input.answer());
     }
 
     public record AnswerStatusInput(AttendanceStatus status) {}

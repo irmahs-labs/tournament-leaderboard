@@ -1,5 +1,6 @@
 package dev.irmahs.leaderboard.players;
 
+import dev.irmahs.leaderboard.members.EmailAddress;
 import dev.irmahs.leaderboard.members.OrganizationMemberRepository;
 import dev.irmahs.leaderboard.organizations.OrganizationService;
 import dev.irmahs.leaderboard.players.Player.NewAlias;
@@ -23,7 +24,6 @@ import org.springframework.web.server.ResponseStatusException;
 public class PlayerAdminService {
 
     static final int MAX_NAME = 100;
-    static final int MAX_EMAIL = 254;
 
     private final OrganizationService organizations;
     private final PlayerRepository players;
@@ -141,21 +141,10 @@ public class PlayerAdminService {
             return null;
         }
         String email = value.strip().toLowerCase(Locale.ROOT);
-        if (email.length() > MAX_EMAIL || !looksLikeEmail(email)) {
+        if (!EmailAddress.looksRight(email)) {
             throw badRequest("The Google email isn't an email address");
         }
         return email;
-    }
-
-    /** One @, no spaces, and a dot inside the part after the @: enough to catch a typo. */
-    static boolean looksLikeEmail(String email) {
-        int at = email.indexOf('@');
-        if (at <= 0 || at != email.lastIndexOf('@') || email.chars().anyMatch(Character::isWhitespace)) {
-            return false;
-        }
-        String domain = email.substring(at + 1);
-        int dot = domain.indexOf('.');
-        return dot > 0 && !domain.endsWith(".");
     }
 
     private void requireEmailFree(UUID organizationId, String email, UUID except) {
