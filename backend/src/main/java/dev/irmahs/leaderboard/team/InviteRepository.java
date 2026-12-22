@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 interface InviteRepository extends JpaRepository<Invite, UUID> {
@@ -28,4 +29,9 @@ interface InviteRepository extends JpaRepository<Invite, UUID> {
     List<Invite> findWaiting(UUID organizationId, Instant now);
 
     Optional<Invite> findByIdAndOrganizationId(UUID id, UUID organizationId);
+
+    /** Forgets every invite that expired before this moment, used, revoked or neither. */
+    @Modifying
+    @Query("delete from Invite invite where invite.expiresAt < :before")
+    void forgetExpiredBefore(Instant before);
 }

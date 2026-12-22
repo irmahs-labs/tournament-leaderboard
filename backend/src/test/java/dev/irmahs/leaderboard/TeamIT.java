@@ -14,6 +14,7 @@ import com.jayway.jsonpath.JsonPath;
 import dev.irmahs.leaderboard.accounts.AccountService;
 import dev.irmahs.leaderboard.accounts.GoogleProfile;
 import dev.irmahs.leaderboard.organizations.Organization;
+import dev.irmahs.leaderboard.team.TeamService;
 import jakarta.persistence.EntityManager;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
@@ -67,6 +68,9 @@ class TeamIT {
 
     @Autowired
     AccountService accounts;
+
+    @Autowired
+    TeamService team;
 
     UUID owner;
     UUID admin;
@@ -354,5 +358,25 @@ class TeamIT {
                 .extractingPath("$.members[?(@.owner == true)].email")
                 .asArray()
                 .containsExactly("admin@example.com");
+    }
+
+    @Test
+    void invitesAreForgottenAWeekAfterTheyExpire() {
+        invite("old@example.com");
+        invite("recent@example.com");
+        invite("waiting@example.com");
+        jdbc.sql(
+                        "UPDATE organization_invites SET expires_at = now() - interval '8 days' WHERE email = 'old@example.com'")
+                .update();
+        jdbc.sql(
+                        "UPDATE organization_invites SET expires_at = now() - interval '6 days' WHERE email = 'recent@example.com'")
+                .update();
+
+        team.forgetOldInvites();
+
+        assertThat(jdbc.sql("SELECT email FROM organization_invites ORDER BY email")
+                        .query(String.class)
+                        .list())
+                .containsExactly("recent@example.com", "waiting@example.com");
     }
 }

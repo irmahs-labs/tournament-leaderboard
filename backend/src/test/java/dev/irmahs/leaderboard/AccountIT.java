@@ -9,6 +9,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import dev.irmahs.leaderboard.accounts.AccountService;
 import dev.irmahs.leaderboard.organizations.Organization;
+import dev.irmahs.leaderboard.players.Player;
 import jakarta.persistence.EntityManager;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,11 +54,12 @@ class AccountIT {
     @Autowired
     AccountService accounts;
 
+    Organization alsace;
     Organization lyon;
 
     @BeforeEach
     void seed() {
-        Organization alsace = new Organization("alsace-arena", "Alsace Arena", "Spike Tournament");
+        alsace = new Organization("alsace-arena", "Alsace Arena", "Spike Tournament");
         lyon = new Organization("lyon-game-bar", "Lyon Game Bar", null);
         em.persist(alsace);
         em.persist(lyon);
@@ -125,6 +127,31 @@ class AccountIT {
                         .query(Long.class)
                         .single())
                 .isEqualTo(1);
+    }
+
+    @Test
+    void deletingAnAccountTakesItsDiscordOffThePlayerButKeepsTheRiotId() {
+        UUID kestrel = player("Kestrel#EUW", "kestrel.discord");
+        UUID someoneElse = player("Wren#EUW", "wren.discord");
+        jdbc.sql("UPDATE organization_members SET player_id = :player WHERE user_id = :user")
+                .param("player", kestrel)
+                .param("user", accounts.user("google-player").orElseThrow().getId())
+                .update();
+
+        assertThat(call(mvc, HttpMethod.DELETE, "/api/me", null, PLAYER)).hasStatus(204);
+        em.flush();
+        em.clear();
+
+        assertThat(em.find(Player.class, kestrel).getRiotId()).isEqualTo("Kestrel#EUW");
+        assertThat(em.find(Player.class, kestrel).getDiscordUsername()).isNull();
+        assertThat(em.find(Player.class, someoneElse).getDiscordUsername()).isEqualTo("wren.discord");
+    }
+
+    private UUID player(String riotId, String discord) {
+        Player player = new Player(alsace.getId(), riotId, discord, null);
+        em.persist(player);
+        em.flush();
+        return player.getId();
     }
 
     @Test

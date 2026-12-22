@@ -35,7 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Notices in the app. Each one is created from an event, in the same transaction as the change it
  * tells about, so a change that fails leaves no notice. A match planned, moved or called off waits
  * {@link #SETTLE} before it's shown, so an admin fixing a typo creates one notice, not three.
- * Notices read more than {@link #KEEP_READ} ago are forgotten.
+ * Notices read more than {@link #KEEP_READ} ago, or unread for {@link #KEEP_UNREAD}, are forgotten.
  */
 @Service
 @Transactional
@@ -43,6 +43,7 @@ public class NoticeService {
 
     static final Duration SETTLE = Duration.ofMinutes(10);
     static final Duration KEEP_READ = Duration.ofDays(90);
+    static final Duration KEEP_UNREAD = Duration.ofDays(365);
     static final int SHOWN = 50;
 
     private final NoticeStore store;
@@ -154,10 +155,11 @@ public class NoticeService {
                 Map.of());
     }
 
-    /** Every night, forgets the notices read long ago. */
+    /** Every night, forgets the notices read long ago, and the ones nobody read for much longer. */
     @Scheduled(cron = "0 30 3 * * *", zone = "Europe/Paris")
     public void forgetOldNotices() {
-        store.forgetReadBefore(Instant.now().minus(KEEP_READ));
+        Instant now = Instant.now();
+        store.forget(now.minus(KEEP_READ), now.minus(KEEP_UNREAD));
     }
 
     private void toAdmins(UUID organizationId, UUID except, NoticeKind kind, Map<String, Object> details) {
