@@ -7,8 +7,9 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher.MatchResult;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -19,7 +20,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Component
 class OrganizationScopeFilter extends OncePerRequestFilter {
 
-    private static final Pattern ORGANIZATION_ADDRESS = Pattern.compile("^/api/orgs/([^/]+)(/.*)?$");
+    /** Matched as the controllers' addresses are, so an encoded one (/%61pi/orgs/…) counts too. */
+    private static final RequestMatcher ORGANIZATION_ADDRESS =
+            PathPatternRequestMatcher.withDefaults().matcher("/api/orgs/{slug}/**");
 
     private final OrganizationService organizations;
 
@@ -30,9 +33,12 @@ class OrganizationScopeFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        Matcher address = ORGANIZATION_ADDRESS.matcher(request.getRequestURI());
-        if (address.matches()) {
-            organizations.findActive(address.group(1)).map(Organization::getId).ifPresent(OrganizationScope::enter);
+        MatchResult address = ORGANIZATION_ADDRESS.matcher(request);
+        if (address.isMatch()) {
+            organizations
+                    .findActive(address.getVariables().get("slug"))
+                    .map(Organization::getId)
+                    .ifPresent(OrganizationScope::enter);
         }
         try {
             chain.doFilter(request, response);
