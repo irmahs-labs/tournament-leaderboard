@@ -205,8 +205,7 @@ public class ScoresService {
     public PreviousRoster previousRoster(String slug, int seasonNumber, int matchNumber, int gameNumber) {
         Season season = seasons.require(slug, seasonNumber);
         checkNumbers(season, matchNumber, gameNumber);
-        return games.findSavedBefore(season, matchNumber, gameNumber).stream()
-                .findFirst()
+        return games.findLastSavedBefore(season, matchNumber, gameNumber)
                 .map(game -> new PreviousRoster(
                         game.getMatch().getMatchNumber(),
                         game.getGameNumber(),

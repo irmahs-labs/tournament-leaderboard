@@ -250,6 +250,26 @@ class ScoresIT {
     }
 
     @Test
+    void playersLevelOnPointsShareARankAndAnEmptyLineCountsForNothing() {
+        assertThat(put(GAME, """
+                        {"lines": [
+                          {"riotId": "Finch#EUW", "stats": {"KILLS": 10}},
+                          {"riotId": "Robin#EUW", "stats": {"KILLS": 10}},
+                          {"riotId": "Swift#EUW", "stats": {}}]}""")).hasStatusOk();
+        em.flush();
+        em.clear();
+
+        assertThat(mvc.get().uri(GAME).with(ADMIN))
+                .bodyJson()
+                .extractingPath("$.lines[*].points")
+                .isEqualTo(List.of(10, 10, 0));
+        assertThat(mvc.get().uri("/api/orgs/alsace-arena/seasons/3/leaderboard"))
+                .bodyJson()
+                .extractingPath("$.standings[*].rank")
+                .isEqualTo(List.of(1, 1, 3));
+    }
+
+    @Test
     void savingAgainReplacesTheGamesLines() {
         saveTwoLines();
         assertThat(put(GAME, """
