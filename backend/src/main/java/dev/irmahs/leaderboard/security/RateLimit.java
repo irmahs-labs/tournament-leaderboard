@@ -3,24 +3,23 @@ package dev.irmahs.leaderboard.security;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 
 /**
- * At most so many requests per address in a sliding window. Kept in memory only: a restart, or a
- * deploy, forgets it, which is fine for slowing down abuse.
+ * At most so many requests per address in each window, which starts with the address's first
+ * request. Kept in memory only: a restart, or a deploy, forgets it, which is fine for slowing down
+ * abuse.
  */
 public class RateLimit {
 
-    /** Beyond this many addresses, the oldest entries are dropped, so memory stays small. */
+    /** Beyond this many addresses, the finished windows are dropped, so memory stays small. */
     private static final int MAX_ADDRESSES = 10_000;
 
     private final int limit;
     private final Duration window;
     private final Clock clock;
-    private final Map<String, Deque<Instant>> requests = new HashMap<>();
+    private final Map<String, Count> counts = new HashMap<>();
 
     public RateLimit(int limit, Duration window) {
         this(limit, window, Clock.systemUTC());
@@ -35,22 +34,25 @@ public class RateLimit {
     /** Counts one request from this address; false when it's over the limit. */
     public synchronized boolean allow(String address) {
         Instant now = clock.instant();
-        Instant since = now.minus(window);
-        if (requests.size() >= MAX_ADDRESSES) {
-            requests.values()
-                    .removeIf(times -> times.isEmpty() || !times.peekLast().isAfter(since));
-            if (requests.size() >= MAX_ADDRESSES) {
-                requests.clear();
+        if (counts.size() >= MAX_ADDRESSES) {
+            counts.values().removeIf(count -> count.isOver(now));
+            if (counts.size() >= MAX_ADDRESSES) {
+                counts.clear();
             }
         }
-        Deque<Instant> times = requests.computeIfAbsent(address, key -> new ArrayDeque<>());
-        while (!times.isEmpty() && !times.peekFirst().isAfter(since)) {
-            times.pollFirst();
+        Count count = counts.get(address);
+        count = count == null || count.isOver(now)
+                ? new Count(now.plus(window), 1)
+                : new Count(count.end(), count.requests() + 1);
+        counts.put(address, count);
+        return count.requests() <= limit;
+    }
+
+    /** How many requests an address made in its window, and when that window ends. */
+    private record Count(Instant end, int requests) {
+
+        boolean isOver(Instant now) {
+            return !now.isBefore(end);
         }
-        if (times.size() >= limit) {
-            return false;
-        }
-        times.addLast(now);
-        return true;
     }
 }

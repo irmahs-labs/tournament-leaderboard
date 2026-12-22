@@ -29,6 +29,20 @@ class RateLimitTest {
     }
 
     @Test
+    void askingAgainWhileRefusedDoesNotMakeTheWaitLonger() {
+        MutableClock clock = new MutableClock(Instant.parse("2026-12-01T20:00:00Z"));
+        RateLimit limit = new RateLimit(1, Duration.ofMinutes(1), clock);
+        assertThat(limit.allow("192.0.2.1")).isTrue();
+
+        clock.now = clock.now.plusSeconds(59);
+        assertThat(limit.allow("192.0.2.1")).isFalse();
+
+        clock.now = clock.now.plusSeconds(1);
+        assertThat(limit.allow("192.0.2.1")).isTrue();
+        assertThat(limit.allow("192.0.2.1")).as("a new window counts from zero").isFalse();
+    }
+
+    @Test
     void theAddressIsCloudflaresVisitorNotTheProxy() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setRemoteAddr("172.70.1.1");
