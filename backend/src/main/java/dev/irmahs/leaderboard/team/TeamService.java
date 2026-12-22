@@ -3,6 +3,7 @@ package dev.irmahs.leaderboard.team;
 import dev.irmahs.leaderboard.accounts.AccountService;
 import dev.irmahs.leaderboard.accounts.AppUser;
 import dev.irmahs.leaderboard.events.AdminChanged;
+import dev.irmahs.leaderboard.members.EmailAddress;
 import dev.irmahs.leaderboard.members.MemberRole;
 import dev.irmahs.leaderboard.members.OrganizationMember;
 import dev.irmahs.leaderboard.members.OrganizationMemberRepository;
@@ -33,8 +34,6 @@ public class TeamService {
 
     /** How long an invite can last, in minutes: 30 minutes, 1, 12, 24 or 48 hours. */
     static final Set<Integer> EXPIRY_MINUTES = Set.of(30, 60, 12 * 60, 24 * 60, 48 * 60);
-
-    static final int MAX_EMAIL = 254;
 
     private final OrganizationService organizations;
     private final OrganizationMemberRepository members;
@@ -97,7 +96,7 @@ public class TeamService {
     public NewInvite invite(String slug, String inviterSub, InviteInput input) {
         Organization organization = organizations.requireActive(slug);
         String email = input.email() == null ? "" : input.email().strip();
-        if (email.length() > MAX_EMAIL || !looksLikeEmail(email)) {
+        if (!EmailAddress.looksRight(email)) {
             throw badRequest("That isn't an email address");
         }
         if (input.expiresInMinutes() == null || !EXPIRY_MINUTES.contains(input.expiresInMinutes())) {
@@ -233,21 +232,6 @@ public class TeamService {
             return "";
         }
         return user.getDisplayName() == null ? user.getEmail() : user.getDisplayName();
-    }
-
-    /**
-     * Whether a text looks like an email address: one @, something before it, and a domain with a
-     * dot inside, without spaces. Google checks the rest when the person signs in.
-     */
-    static boolean looksLikeEmail(String text) {
-        int at = text.indexOf('@');
-        String domain = text.substring(at + 1);
-        int dot = domain.lastIndexOf('.');
-        return at > 0
-                && text.indexOf('@', at + 1) < 0
-                && dot > 0
-                && dot < domain.length() - 1
-                && text.chars().noneMatch(Character::isWhitespace);
     }
 
     private OrganizationMember requireMember(String slug, UUID userId) {
