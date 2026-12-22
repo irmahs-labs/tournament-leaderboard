@@ -9,4 +9,7 @@ deploy
 **/target
 **/.angular
 frontend/dist
-.env*
+# Secrets and real player data, wherever they are: anything copied in stays in the build cache.
+**/.env*
+**/local.yml
+backups
