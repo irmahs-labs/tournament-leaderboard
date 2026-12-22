@@ -8,6 +8,8 @@ import org.springframework.boot.http.converter.autoconfigure.ServerHttpMessageCo
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
+import org.springframework.security.web.firewall.HttpFirewall;
+import org.springframework.security.web.firewall.StrictHttpFirewall;
 import tools.jackson.core.JsonParser;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.deser.jdk.StringDeserializer;
@@ -17,16 +19,19 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
 
 /**
- * Refuses, with a 400, values no form sends and no table can hold, wherever they are in a request's
- * JSON: a null in a list, text with a zero character, which Postgres can't keep, and a date outside
- * the years 1 to 9999. Without this each one is a 500 from wherever it first gets in the way. Only
- * requests are read this way, not the JSON the app itself keeps in the database.
+ * Refuses, with a 400, values no form sends and no table can hold. Without this each one is a 500
+ * from wherever it first gets in the way.
  */
 @Configuration
-class RequestJson {
+class StrictRequests {
 
+    /**
+     * Wherever they are in a request's JSON: a null in a list, text with a zero character, which
+     * Postgres can't keep, and a date outside the years 1 to 9999. Only requests are read this way,
+     * not the JSON the app itself keeps in the database.
+     */
     @Bean
-    ServerHttpMessageConvertersCustomizer strictRequests(JsonMapper json) {
+    ServerHttpMessageConvertersCustomizer strictJson(JsonMapper json) {
         JsonMapper strict = json.rebuild()
                 .changeDefaultNullHandling(nulls -> nulls.withContentNulls(Nulls.FAIL))
                 // A stat sent as null is one left empty.
@@ -36,6 +41,14 @@ class RequestJson {
                         .addDeserializer(LocalDate.class, new Day()))
                 .build();
         return converters -> converters.withJsonConverter(new JacksonJsonHttpMessageConverter(strict));
+    }
+
+    /** A zero character in a query parameter. Spring already refuses one in the rest of the address. */
+    @Bean
+    HttpFirewall strictParameters() {
+        StrictHttpFirewall firewall = new StrictHttpFirewall();
+        firewall.setAllowedParameterValues(value -> value == null || value.indexOf('\0') < 0);
+        return firewall;
     }
 
     private static final class Text extends StdScalarDeserializer<String> {
