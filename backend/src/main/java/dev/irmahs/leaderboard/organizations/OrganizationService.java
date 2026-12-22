@@ -60,7 +60,7 @@ public class OrganizationService {
 
     /** The organisation a platform admin chose for the home page; none while it's suspended. */
     public Optional<Organization> featured() {
-        return organizations.findByFeaturedTrue().filter(each -> each.getStatus() == OrganizationStatus.ACTIVE);
+        return organizations.findByFeaturedTrue().filter(Organization::isFeatured);
     }
 
     /**
@@ -98,8 +98,12 @@ public class OrganizationService {
         return organization;
     }
 
-    /** The organisation with this slug, suspended or not. */
-    private Organization requireAny(String slug) {
+    /**
+     * The organisation with this slug, suspended or not: for the platform admin.
+     *
+     * @throws ResponseStatusException 404 when there's none
+     */
+    public Organization requireAny(String slug) {
         return organizations
                 .findBySlug(slug)
                 .orElseThrow(() ->

@@ -131,12 +131,8 @@ input {
   text-align: right;
 }
 
-/* The buttons go under each other when the table has no room for them side by side. */
 .actions {
-  display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
 }
 
 .actions .small-button {

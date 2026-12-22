@@ -71,7 +71,9 @@ describe("the platform page", () => {
     return RouterTestingHarness.create("/platform");
   };
 
-  const openAsPlatformAdmin = async (): Promise<{
+  const openAsPlatformAdmin = async (
+    organizations = ORGANIZATIONS
+  ): Promise<{
     harness: RouterTestingHarness;
     page: HTMLElement;
   }> => {
@@ -79,7 +81,7 @@ describe("the platform page", () => {
 
     await vi.waitFor(() => {
       harness.detectChanges();
-      http.expectOne(API).flush(ORGANIZATIONS);
+      http.expectOne(API).flush(organizations);
     });
     harness.detectChanges();
 
@@ -134,13 +136,7 @@ describe("the platform page", () => {
       status: "ACTIVE" as const,
     }));
 
-    const harness = await open(PLATFORM_ADMIN);
-    await vi.waitFor(() => {
-      harness.detectChanges();
-      http.expectOne(API).flush(both);
-    });
-    harness.detectChanges();
-    const page = rendered(harness);
+    const { harness, page } = await openAsPlatformAdmin(both);
 
     const offered = [
       ...page.querySelectorAll<HTMLButtonElement>("tbody button"),

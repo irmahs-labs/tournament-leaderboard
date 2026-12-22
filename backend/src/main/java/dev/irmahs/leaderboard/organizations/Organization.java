@@ -103,6 +103,11 @@ public class Organization {
         this.status = status;
     }
 
+    /** Whether the home page shows it: a platform admin chose it, and it isn't suspended. */
+    public boolean isFeatured() {
+        return featured && status == OrganizationStatus.ACTIVE;
+    }
+
     /** Puts it on the home page, or takes it off. */
     void feature(boolean onHomePage) {
         this.featured = onHomePage;
