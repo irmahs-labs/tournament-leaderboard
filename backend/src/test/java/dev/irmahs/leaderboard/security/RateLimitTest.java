@@ -29,6 +29,44 @@ class RateLimitTest {
     }
 
     @Test
+    void askingAgainWhileRefusedDoesNotMakeTheWaitLonger() {
+        MutableClock clock = new MutableClock(Instant.parse("2026-12-01T20:00:00Z"));
+        RateLimit limit = new RateLimit(1, Duration.ofMinutes(1), clock);
+        assertThat(limit.allow("192.0.2.1")).isTrue();
+
+        clock.now = clock.now.plusSeconds(59);
+        assertThat(limit.allow("192.0.2.1")).isFalse();
+
+        clock.now = clock.now.plusSeconds(1);
+        assertThat(limit.allow("192.0.2.1")).isTrue();
+        assertThat(limit.allow("192.0.2.1")).as("a new window counts from zero").isFalse();
+    }
+
+    @Test
+    void whenTooManyAddressesAreKeptOnlyFinishedWindowsAreDropped() {
+        MutableClock clock = new MutableClock(Instant.parse("2026-12-01T20:00:00Z"));
+        RateLimit limit = new RateLimit(1, Duration.ofMinutes(1), clock);
+        fill(limit, 9_999);
+        clock.now = clock.now.plusSeconds(30);
+        assertThat(limit.allow("192.0.2.1")).isTrue();
+
+        clock.now = clock.now.plusSeconds(30);
+        assertThat(limit.allow("192.0.2.2")).isTrue();
+        assertThat(limit.allow("192.0.2.1")).as("its window still runs").isFalse();
+    }
+
+    @Test
+    void whenTooManyAddressesAreAllInTheirWindowEveryoneStartsAgain() {
+        RateLimit limit =
+                new RateLimit(1, Duration.ofMinutes(1), new MutableClock(Instant.parse("2026-12-01T20:00:00Z")));
+        assertThat(limit.allow("192.0.2.1")).isTrue();
+        fill(limit, 9_999);
+
+        assertThat(limit.allow("192.0.2.2")).isTrue();
+        assertThat(limit.allow("192.0.2.1")).isTrue();
+    }
+
+    @Test
     void theAddressIsCloudflaresVisitorNotTheProxy() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setRemoteAddr("172.70.1.1");
@@ -74,6 +112,13 @@ class RateLimitTest {
         assertThat(response.getStatus()).isEqualTo(429);
         assertThat(response.getHeader("Retry-After")).isEqualTo("60");
         assertThat(response.getContentType()).isEqualTo("application/problem+json");
+    }
+
+    /** One request from each of so many addresses. */
+    private static void fill(RateLimit limit, int addresses) {
+        for (int i = 0; i < addresses; i++) {
+            limit.allow("10.0." + i / 256 + "." + i % 256);
+        }
     }
 
     private static int status(RateLimitFilter filter, String method, String uri) throws Exception {
