@@ -47,8 +47,8 @@ the GitHub secret **and** run `ALTER ROLE … PASSWORD '…'` in the database.
    - `TOURNAMENT_LEADERBOARD_PLATFORM_ADMINS`: the platform admins' Google emails, separated by
      commas
    - `TOURNAMENT_LEADERBOARD_INITIAL_MEMBERS`: each organisation's first members, as
-     `slug:OWNER:email` or `slug:ADMIN:email`, separated by commas. They're added when they first
-     sign in; an organisation has one owner at most.
+     `slug:OWNER:email` or `slug:ADMIN:email`, separated by commas. They're added when they sign in,
+     until the organisation has an owner; from then on its admins are invited on its Members page.
 
    `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` and `DEPLOY_HOST` come from the organization.
 2. **DNS** (Cloudflare): `A` and `AAAA` for `tournament-leaderboard.irmahs.dev`, proxied, like

@@ -72,7 +72,7 @@ public class BugReportService {
      */
     @Transactional(readOnly = true)
     public List<Report> all(String googleSub) {
-        requirePlatformAdmin(googleSub);
+        accounts.requirePlatformAdmin(googleSub);
         List<BugReport> all = reports.findAllByOrderByCreatedAtDesc();
         Map<UUID, AppUser> users =
                 accounts.usersById(all.stream().map(BugReport::getUserId).toList());
@@ -98,16 +98,10 @@ public class BugReportService {
      * @throws ResponseStatusException 403 for anyone but a platform admin, 404 for an unknown one
      */
     public void delete(String googleSub, long id) {
-        requirePlatformAdmin(googleSub);
+        accounts.requirePlatformAdmin(googleSub);
         BugReport report = reports.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No such report"));
         reports.delete(report);
-    }
-
-    private void requirePlatformAdmin(String googleSub) {
-        if (!accounts.user(googleSub).map(AppUser::isPlatformAdmin).orElse(false)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Platform admins only");
-        }
     }
 
     private static String cut(String value, int max) {

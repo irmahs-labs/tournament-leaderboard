@@ -63,7 +63,7 @@ public class FoundingService {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "The address is 3 to 40 lowercase letters, digits and hyphens");
         }
-        if (!founder.isPlatformAdmin() && members.countByUserIdAndOwnerTrue(founder.getId()) >= MAX_OWNED) {
+        if (!accounts.isPlatformAdmin(founder) && members.countByUserIdAndOwnerTrue(founder.getId()) >= MAX_OWNED) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN, "One account can own " + MAX_OWNED + " organisations at most");
         }

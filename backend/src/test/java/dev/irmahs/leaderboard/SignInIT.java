@@ -1,5 +1,6 @@
 package dev.irmahs.leaderboard;
 
+import static dev.irmahs.leaderboard.AdminTestSupport.as;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
@@ -77,20 +78,39 @@ class SignInIT {
         assertThat(second.getEmail()).isEqualTo("kestrel@example.com");
         assertThat(second.getDisplayName()).isEqualTo("Kestrel");
         assertThat(second.getCreatedAt()).isNotNull();
-        assertThat(second.isPlatformAdmin()).isFalse();
+        assertThat(accounts.isPlatformAdmin("google-1")).isFalse();
         assertThat(count("app_users")).isEqualTo(1);
     }
 
     @Test
     void aListedEmailIsAPlatformAdmin() {
-        assertThat(accounts.signIn(profile("google-1", "platform@example.com")).isPlatformAdmin())
-                .isTrue();
+        accounts.signIn(profile("google-1", "platform@example.com"));
+
+        assertThat(accounts.isPlatformAdmin("google-1")).isTrue();
+        assertThat(accounts.isPlatformAdmin("google-nobody")).isFalse();
+    }
+
+    @Test
+    void someoneOffTheListIsNoLongerAPlatformAdminWithoutSigningInAgain() {
+        accounts.signIn(profile("google-1", "former@example.com"));
+        em.flush();
+        // As a version that kept the answer from their last sign-in left it.
+        jdbc.sql("UPDATE app_users SET is_platform_admin = true WHERE google_sub = 'google-1'")
+                .update();
+        em.clear();
+
+        assertThat(mvc.get().uri("/api/me").with(as("google-1")))
+                .bodyJson()
+                .extractingPath("$.platformAdmin")
+                .isEqualTo(false);
+        assertThat(mvc.get().uri("/api/platform/organizations").with(as("google-1")))
+                .hasStatus(403);
     }
 
     @Test
     void theInitialMembersJoinTheirOrganisationAtTheirFirstSignIn() {
-        AppUser owner = accounts.signIn(profile("google-1", "owner@example.com"));
         AppUser admin = accounts.signIn(profile("google-2", "Admin@Example.com"));
+        AppUser owner = accounts.signIn(profile("google-1", "owner@example.com"));
         accounts.signIn(profile("google-1", "owner@example.com"));
 
         em.flush();
@@ -111,18 +131,16 @@ class SignInIT {
     }
 
     @Test
-    void anInitialOwnerBecomesAnAdminWhenTheOrganisationAlreadyHasAnOwner() {
+    void theInitialMembersStopJoiningOnceTheOrganisationHasAnOwner() {
         AppUser someone = accounts.signIn(profile("google-9", "someone@example.com"));
         em.persist(OrganizationMember.owner(someone.getId(), alsace));
         em.flush();
 
-        AppUser owner = accounts.signIn(profile("google-1", "owner@example.com"));
+        accounts.signIn(profile("google-1", "owner@example.com"));
+        accounts.signIn(profile("google-2", "admin@example.com"));
         em.flush();
 
-        OrganizationMember membership =
-                em.find(OrganizationMember.class, new OrganizationMember.Key(owner.getId(), alsace));
-        assertThat(membership.isOwner()).isFalse();
-        assertThat(membership.getRole().name()).isEqualTo("ADMIN");
+        assertThat(count("organization_members")).isEqualTo(1);
     }
 
     @Test
@@ -157,7 +175,7 @@ class SignInIT {
         jdbc.sql("UPDATE organizations SET status = 'SUSPENDED' WHERE slug = 'closed-bar'")
                 .update();
 
-        assertThat(mvc.get().uri("/api/me").with(oidcLogin().idToken(token -> token.subject("google-1"))))
+        assertThat(mvc.get().uri("/api/me").with(as("google-1")))
                 .hasStatusOk()
                 .bodyJson()
                 .isStrictlyEqualTo("""
@@ -171,8 +189,7 @@ class SignInIT {
 
     @Test
     void aSessionWhoseAccountNoLongerExistsMustSignInAgain() {
-        assertThat(mvc.get().uri("/api/me").with(oidcLogin().idToken(token -> token.subject("google-gone"))))
-                .hasStatus(401);
+        assertThat(mvc.get().uri("/api/me").with(as("google-gone"))).hasStatus(401);
     }
 
     @Test
