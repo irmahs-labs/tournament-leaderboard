@@ -2,7 +2,6 @@ package dev.irmahs.leaderboard.matches;
 
 import dev.irmahs.leaderboard.seasons.Season;
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,7 +17,7 @@ public interface GameRepository extends JpaRepository<Game, Integer> {
     @Query("select distinct game.match.id from Game game where game.match in :matches")
     Set<Integer> matchIdsWithGames(Collection<Match> matches);
 
-    /** The season's saved games that come before this one, the latest first. */
+    /** The season's latest saved game that comes before this one. */
     @Query("""
             select game from Game game join game.match match
             where match.season = :season
@@ -26,6 +25,7 @@ public interface GameRepository extends JpaRepository<Game, Integer> {
                  or (match.matchNumber = :matchNumber and game.gameNumber < :gameNumber))
             and exists (select 1 from GameStat line where line.game = game)
             order by match.matchNumber desc, game.gameNumber desc
+            limit 1
             """)
-    List<Game> findSavedBefore(Season season, int matchNumber, int gameNumber);
+    Optional<Game> findLastSavedBefore(Season season, int matchNumber, int gameNumber);
 }

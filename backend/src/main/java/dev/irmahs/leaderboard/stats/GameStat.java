@@ -5,6 +5,7 @@ import dev.irmahs.leaderboard.players.Player;
 import dev.irmahs.leaderboard.seasons.BonusAward;
 import dev.irmahs.leaderboard.seasons.SeasonBonus;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -15,12 +16,10 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 /** One player's line in one game: their stats, whether they won, and the bonuses they got. */
 @Entity
@@ -39,51 +38,9 @@ public class GameStat {
     @JoinColumn(name = "player_id", nullable = false, updatable = false)
     private Player player;
 
-    private Integer performanceScore;
-
-    private Integer acs;
-
-    @Column(precision = 5, scale = 1)
-    private BigDecimal adr;
-
-    @Column(precision = 5, scale = 1)
-    private BigDecimal damageDelta;
-
-    @Column(precision = 5, scale = 2)
-    private BigDecimal kastPct;
-
-    @JdbcTypeCode(SqlTypes.SMALLINT)
-    private Integer kills;
-
-    @JdbcTypeCode(SqlTypes.SMALLINT)
-    private Integer deaths;
-
-    @JdbcTypeCode(SqlTypes.SMALLINT)
-    private Integer assists;
-
-    private Integer econRating;
-
-    @JdbcTypeCode(SqlTypes.SMALLINT)
-    private Integer firstBloods;
-
-    @JdbcTypeCode(SqlTypes.SMALLINT)
-    private Integer plants;
-
-    @JdbcTypeCode(SqlTypes.SMALLINT)
-    private Integer defuses;
-
-    @Column(precision = 5, scale = 2)
-    private BigDecimal headshotPct;
-
-    @JdbcTypeCode(SqlTypes.SMALLINT)
-    private Integer clutches;
-
-    /** The player's place on the in-game scoreboard, 1 at the top. */
-    @JdbcTypeCode(SqlTypes.SMALLINT)
-    private Integer place;
-
-    @JdbcTypeCode(SqlTypes.SMALLINT)
-    private Integer honours;
+    /** Nothing when the game recorded no stat at all: that's how an empty line reads back. */
+    @Embedded
+    private StatLine line;
 
     @Column(nullable = false)
     private boolean win;
@@ -100,22 +57,7 @@ public class GameStat {
     public GameStat(Game game, Player player, StatLine line, boolean win) {
         this.game = game;
         this.player = player;
-        this.performanceScore = line.performanceScore();
-        this.acs = line.acs();
-        this.adr = line.adr();
-        this.damageDelta = line.damageDelta();
-        this.kastPct = line.kastPct();
-        this.kills = line.kills();
-        this.deaths = line.deaths();
-        this.assists = line.assists();
-        this.econRating = line.econRating();
-        this.firstBloods = line.firstBloods();
-        this.plants = line.plants();
-        this.defuses = line.defuses();
-        this.headshotPct = line.headshotPct();
-        this.clutches = line.clutches();
-        this.place = line.place();
-        this.honours = line.honours();
+        this.line = line;
         this.win = win;
     }
 
@@ -147,23 +89,7 @@ public class GameStat {
     }
 
     public StatLine getLine() {
-        return new StatLine(
-                performanceScore,
-                acs,
-                adr,
-                damageDelta,
-                kastPct,
-                kills,
-                deaths,
-                assists,
-                econRating,
-                firstBloods,
-                plants,
-                defuses,
-                headshotPct,
-                clutches,
-                place,
-                honours);
+        return line == null ? StatLine.of(Map.of()) : line;
     }
 
     public boolean isWin() {

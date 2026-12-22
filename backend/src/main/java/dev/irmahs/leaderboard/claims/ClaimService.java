@@ -232,8 +232,15 @@ public class ClaimService {
     public List<ClaimRow> queue(String slug, String adminSub, ClaimStatus status) {
         Organization organization = organizations.requireActive(slug);
         UUID admin = accounts.requireUser(adminSub).getId();
-        List<PlayerClaim> found = claims.findByOrganizationIdAndStatusOrderByCreatedAt(
-                organization.getId(), status == null ? ClaimStatus.PENDING : status);
+        return rows(
+                organization,
+                admin,
+                claims.findByOrganizationIdAndStatusOrderByCreatedAt(
+                        organization.getId(), status == null ? ClaimStatus.PENDING : status));
+    }
+
+    /** These claims, as an admin sees them in the queue. */
+    private List<ClaimRow> rows(Organization organization, UUID admin, List<PlayerClaim> found) {
         Map<UUID, AppUser> users =
                 accounts.usersById(found.stream().map(PlayerClaim::getUserId).toList());
         Map<UUID, Long> games = claims.countGames(organization.getId()).stream()
@@ -295,7 +302,7 @@ public class ClaimService {
         }
         claims.flush();
         events.publishEvent(new ClaimAnswered(organization.getId(), claim.getUserId(), riotIdOf(claim), true, null));
-        return row(slug, adminSub, claim);
+        return rows(organization, admin, List.of(claim)).getFirst();
     }
 
     /**
@@ -312,18 +319,11 @@ public class ClaimService {
         claims.flush();
         events.publishEvent(
                 new ClaimAnswered(organization.getId(), claim.getUserId(), riotIdOf(claim), false, claim.getReason()));
-        return row(slug, adminSub, claim);
+        return rows(organization, admin, List.of(claim)).getFirst();
     }
 
     private String riotIdOf(PlayerClaim claim) {
         return players.findById(claim.getPlayerId()).map(Player::getRiotId).orElse(null);
-    }
-
-    private ClaimRow row(String slug, String adminSub, PlayerClaim claim) {
-        return queue(slug, adminSub, claim.getStatus()).stream()
-                .filter(each -> each.id().equals(claim.getId()))
-                .findFirst()
-                .orElseThrow();
     }
 
     private PlayerClaim requireWaiting(Organization organization, UUID id) {

@@ -121,14 +121,10 @@ public class SeasonResultsService {
      */
     public MatchView match(String slug, int seasonNumber, int matchNumber) {
         Season season = seasons.require(slug, seasonNumber);
-        Match match = matches.findBySeasonOrderByMatchNumber(season).stream()
-                .filter(candidate -> candidate.getMatchNumber() == matchNumber)
-                .findFirst()
+        Match match = matches.findBySeasonAndMatchNumber(season, matchNumber)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, season.getName() + " has no match " + matchNumber));
-        List<GameStat> matchLines = lines.findBySeason(season).stream()
-                .filter(line -> line.getGame().getMatch().getId().equals(match.getId()))
-                .toList();
+        List<GameStat> matchLines = lines.findByMatch(match);
 
         Map<Integer, List<GameLine>> byGame = new TreeMap<>();
         for (GameStat line : matchLines) {
@@ -221,7 +217,7 @@ public class SeasonResultsService {
             tallies.computeIfAbsent(player.getId(), id -> new PlayerTally(player))
                     .add(line, scoring.gamePoints(season, line.getLine(), line.getBonuses(), line.isWin()));
         }
-        List<Standing> unranked = tallies.values().stream()
+        List<Standing> bestFirst = tallies.values().stream()
                 .map(tally -> new Standing(
                         0,
                         tally.player().getId(),
@@ -236,12 +232,13 @@ public class SeasonResultsService {
                         tally.bonusCounts()))
                 .sorted(BEST_FIRST)
                 .toList();
-        return unranked.stream()
-                .map(standing -> standing.ranked(1
-                        + (int) unranked.stream()
-                                .filter(other -> other.points().compareTo(standing.points()) > 0)
-                                .count()))
-                .toList();
+        List<Standing> ranked = new ArrayList<>();
+        for (Standing next : bestFirst) {
+            Standing above = ranked.isEmpty() ? null : ranked.getLast();
+            boolean level = above != null && above.points().compareTo(next.points()) == 0;
+            ranked.add(next.ranked(level ? above.rank() : ranked.size() + 1));
+        }
+        return ranked;
     }
 
     /**
