@@ -110,6 +110,12 @@ public class IdentityService {
         });
     }
 
+    /** Takes the Discord username off every profile linked to an account about to be deleted. */
+    @Transactional
+    public void forgetDiscord(UUID userId) {
+        linkedPlayers(userId).forEach(player -> player.setDiscordUsername(null));
+    }
+
     private List<Player> linkedPlayers(UUID userId) {
         return members.findByUserIdAndPlayerIdNotNull(userId).stream()
                 .map(OrganizationMember::getPlayerId)

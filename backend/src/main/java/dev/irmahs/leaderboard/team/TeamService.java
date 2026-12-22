@@ -19,6 +19,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -34,6 +35,9 @@ public class TeamService {
 
     /** How long an invite can last, in minutes: 30 minutes, 1, 12, 24 or 48 hours. */
     static final Set<Integer> EXPIRY_MINUTES = Set.of(30, 60, 12 * 60, 24 * 60, 48 * 60);
+
+    /** How long an expired invite is kept, so its link still says it expired or was used. */
+    static final Duration KEEP_EXPIRED = Duration.ofDays(7);
 
     private final OrganizationService organizations;
     private final OrganizationMemberRepository members;
@@ -126,6 +130,12 @@ public class TeamService {
         invites.findByIdAndOrganizationId(inviteId, organization.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "There's no such invite"))
                 .revoke(Instant.now());
+    }
+
+    /** Every night, forgets old invites, and with them the email addresses they were for. */
+    @Scheduled(cron = "0 40 3 * * *", zone = "Europe/Paris")
+    public void forgetOldInvites() {
+        invites.forgetExpiredBefore(Instant.now().minus(KEEP_EXPIRED));
     }
 
     /**

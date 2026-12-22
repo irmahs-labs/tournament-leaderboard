@@ -188,7 +188,7 @@ const EN: Record<LegalPageId, LegalDocument> = {
               "Players of a tournament",
               "Discord username, if the organisation adds it. Only the organisation's admins see it, and its members while they pick which profile is theirs; it is never public.",
               "Letting the admins recognise and contact players. Legitimate interest of the organisers (article 6(1)(f)).",
-              "Until the admins remove it, or until you object.",
+              "Until the admins remove it, until you delete the account linked to the player, or until you object.",
             ],
             [
               "Players of a tournament",
@@ -224,7 +224,7 @@ const EN: Record<LegalPageId, LegalDocument> = {
               "People who sign in",
               "Your notices: news about your matches, your claims and, for admins, what other admins changed, with when you read them.",
               "Telling you what changed in your organisations, which you ask for by joining one. Necessary for the service you use (article 6(1)(b)).",
-              "Until 90 days after you read them, or until your account is deleted.",
+              "Until 90 days after you read them, a year if you don't, or until your account is deleted.",
             ],
             [
               "People who sign in",
@@ -236,7 +236,7 @@ const EN: Record<LegalPageId, LegalDocument> = {
               "People invited to an organisation",
               "The email address the invitation is for.",
               "Making sure only that person can use it. Necessary for the service (article 6(1)(b)).",
-              "The invitation stops working when it expires (48 hours at most). It is deleted on request.",
+              "The invitation stops working when it expires (48 hours at most), and is deleted about a week later, or sooner on request.",
             ],
             [
               "Every visitor",
@@ -498,7 +498,7 @@ const FR: Record<LegalPageId, LegalDocument> = {
               "Joueurs d'un tournoi",
               "Nom d'utilisateur Discord, si l'organisation l'ajoute. Seuls les administrateurs de l'organisation le voient, ainsi que ses membres quand ils choisissent leur profil ; il n'est jamais public.",
               "Permettre aux administrateurs de reconnaître et de contacter les joueurs. Intérêt légitime des organisateurs (article 6(1)(f)).",
-              "Jusqu'à ce que les administrateurs le retirent, ou jusqu'à votre opposition.",
+              "Jusqu'à ce que les administrateurs le retirent, que vous supprimiez le compte lié au joueur, ou que vous vous y opposiez.",
             ],
             [
               "Joueurs d'un tournoi",
@@ -534,7 +534,7 @@ const FR: Record<LegalPageId, LegalDocument> = {
               "Personnes qui se connectent",
               "Vos notifications : les nouvelles de vos matchs, de vos demandes et, pour les admins, ce que les autres admins ont changé, avec la date à laquelle vous les avez lues.",
               "Vous dire ce qui a changé dans vos organisations, ce que vous demandez en en rejoignant une. Nécessaire au service que vous utilisez (article 6(1)(b)).",
-              "Jusqu'à 90 jours après leur lecture, ou jusqu'à la suppression de votre compte.",
+              "Jusqu'à 90 jours après leur lecture, un an si vous ne les lisez pas, ou jusqu'à la suppression de votre compte.",
             ],
             [
               "Personnes qui se connectent",
@@ -546,7 +546,7 @@ const FR: Record<LegalPageId, LegalDocument> = {
               "Personnes invitées dans une organisation",
               "L'adresse e-mail à laquelle l'invitation est destinée.",
               "Garantir que seule cette personne peut l'utiliser. Nécessaire au service (article 6(1)(b)).",
-              "L'invitation ne fonctionne plus à son expiration (48 heures au plus). Elle est supprimée sur demande.",
+              "L'invitation ne fonctionne plus à son expiration (48 heures au plus). Elle est supprimée environ une semaine plus tard, ou plus tôt sur demande.",
             ],
             [
               "Tout visiteur",

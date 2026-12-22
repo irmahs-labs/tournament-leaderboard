@@ -10,6 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.jayway.jsonpath.JsonPath;
 import dev.irmahs.leaderboard.accounts.AccountService;
 import dev.irmahs.leaderboard.accounts.GoogleProfile;
+import dev.irmahs.leaderboard.notices.NoticeService;
 import dev.irmahs.leaderboard.organizations.Organization;
 import dev.irmahs.leaderboard.players.Player;
 import dev.irmahs.leaderboard.seasons.Season;
@@ -66,6 +67,9 @@ class NoticesIT {
 
     @Autowired
     AccountService accounts;
+
+    @Autowired
+    NoticeService notices;
 
     @Autowired
     ApplicationContext context;
@@ -242,5 +246,34 @@ class NoticesIT {
         assertThat(kinds(ADMIN)).containsExactly("ORGANIZATION_SUSPENDED");
         assertThat(kinds(NOBODY)).containsExactly("ORGANIZATION_SUSPENDED");
         assertThat(kinds(PLAYER)).isEmpty();
+    }
+
+    @Test
+    void noticesAreForgottenNinetyDaysAfterTheyreReadOrAYearAfterTheyrentRead() {
+        UUID player = accounts.user("google-player").orElseThrow().getId();
+        notice(player, "read long ago", 400, 91);
+        notice(player, "read lately", 400, 89);
+        notice(player, "unread for over a year", 366, null);
+        notice(player, "unread for under a year", 364, null);
+
+        notices.forgetOldNotices();
+
+        assertThat(jdbc.sql("SELECT subject FROM notifications ORDER BY subject")
+                        .query(String.class)
+                        .list())
+                .containsExactly("read lately", "unread for under a year");
+    }
+
+    private void notice(UUID userId, String subject, int shownDaysAgo, Integer readDaysAgo) {
+        jdbc.sql("""
+                        INSERT INTO notifications (user_id, organization_id, kind, subject, shown_from, read_at)
+                        SELECT :user, id, 'REMINDER', :subject,
+                               now() - make_interval(days => :shown), now() - make_interval(days => :read)
+                        FROM organizations WHERE slug = 'alsace-arena'""")
+                .param("user", userId)
+                .param("subject", subject)
+                .param("shown", shownDaysAgo)
+                .param("read", readDaysAgo, java.sql.Types.INTEGER)
+                .update();
     }
 }

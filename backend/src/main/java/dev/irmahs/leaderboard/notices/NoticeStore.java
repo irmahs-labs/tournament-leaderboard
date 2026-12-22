@@ -109,10 +109,13 @@ class NoticeStore {
                 .update();
     }
 
-    /** Forgets notices read before this moment. */
-    int forgetReadBefore(Instant before) {
-        return jdbc.sql("DELETE FROM notifications WHERE read_at < :before")
-                .param("before", java.sql.Timestamp.from(before))
+    /** Forgets the notices read before one moment, and the ones shown before another but never read. */
+    void forget(Instant readBefore, Instant shownBefore) {
+        jdbc.sql("""
+                        DELETE FROM notifications
+                        WHERE read_at < :readBefore OR (read_at IS NULL AND shown_from < :shownBefore)""")
+                .param("readBefore", java.sql.Timestamp.from(readBefore))
+                .param("shownBefore", java.sql.Timestamp.from(shownBefore))
                 .update();
     }
 

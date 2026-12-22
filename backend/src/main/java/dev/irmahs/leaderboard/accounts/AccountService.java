@@ -32,14 +32,17 @@ public class AccountService {
     private final OrganizationService organizations;
     private final AccessProperties access;
     private final InvitationService invitations;
+    private final IdentityService identity;
 
     AccountService(
             AppUserRepository users,
             OrganizationMemberRepository members,
             OrganizationService organizations,
             AccessProperties access,
-            InvitationService invitations) {
+            InvitationService invitations,
+            IdentityService identity) {
         this.invitations = invitations;
+        this.identity = identity;
         this.users = users;
         this.members = members;
         this.organizations = organizations;
@@ -140,8 +143,9 @@ public class AccountService {
     }
 
     /**
-     * Deletes the signed-in person's account and, with it, their memberships. Player records and
-     * results stay with their organisations; organisations and invites they created keep going.
+     * Deletes the signed-in person's account and, with it, their memberships and the Discord username
+     * on their player profiles. The profiles' Riot IDs and results stay with their organisations;
+     * organisations and invites they created keep going.
      *
      * @throws ResponseStatusException 409 while they own an organisation: they hand it on first
      */
@@ -152,6 +156,7 @@ public class AccountService {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT, "Hand ownership of your organisations on before deleting your account");
             }
+            identity.forgetDiscord(user.getId());
             users.delete(user);
             users.flush();
         });
