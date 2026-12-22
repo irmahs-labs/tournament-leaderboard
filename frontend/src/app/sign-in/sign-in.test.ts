@@ -8,6 +8,7 @@ import { SessionService } from "../shared/session";
 import {
   ALSACE,
   answer,
+  INVITED,
   ME,
   openAlsace,
   rendered,
@@ -96,17 +97,7 @@ describe("the sign-in page", () => {
   });
 
   it("points to the invitations waiting", async () => {
-    const { page } = await open("/sign-in", {
-      ...ME,
-      invitations: [
-        {
-          organization: "Lyon Game Bar",
-          playerId: "wren",
-          riotId: "Wren#EUW",
-          slug: "lyon-game-bar",
-        },
-      ],
-    });
+    const { page } = await open("/sign-in", INVITED);
 
     expect(page.querySelector(".invited a")?.getAttribute("href")).toBe(
       "/account"

@@ -245,10 +245,8 @@ class ClaimsIT {
         jdbc.sql("UPDATE players SET expected_email = 'newcomer@example.com' WHERE id = :id")
                 .param("id", player)
                 .update();
-        // Forget the players loaded so far: the next request reads this one again, with its email.
-        em.flush();
-        em.clear();
         accounts.signIn(new GoogleProfile("google-newcomer", "Newcomer@Example.com", "Newcomer"));
+        // Forget the players loaded so far: the next request reads this one again, with its email.
         em.flush();
         em.clear();
         return AdminTestSupport.as("google-newcomer");
@@ -349,6 +347,7 @@ class ClaimsIT {
         em.flush();
         em.clear();
 
+        assertThat(waitingForAnEmail(kestrel)).isZero();
         assertThat(send(HttpMethod.GET, "/api/me", null, newcomer))
                 .bodyJson()
                 .isLenientlyEqualTo("{\"invitations\": []}");

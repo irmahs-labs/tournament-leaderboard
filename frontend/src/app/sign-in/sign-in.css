@@ -18,7 +18,8 @@
   color: var(--muted);
 }
 
-.error {
+.error,
+.invited {
   margin: 0;
   padding: 12px 14px;
   border: 1px solid var(--danger);
@@ -26,9 +27,7 @@
 }
 
 .invited {
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--accent);
+  border-color: var(--accent);
 }
 
 .google {

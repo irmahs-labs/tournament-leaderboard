@@ -67,6 +67,19 @@ export const ME: Me = {
   suspended: [],
 };
 
+/** The same person, with a player profile waiting for them at another organisation. */
+export const INVITED: Me = {
+  ...ME,
+  invitations: [
+    {
+      organization: "Lyon Game Bar",
+      playerId: "wren",
+      riotId: "Wren#EUW",
+      slug: "lyon-game-bar",
+    },
+  ],
+};
+
 const season = (number: number, finished: boolean): Season => ({
   endsOn: null,
   finished,

@@ -5,6 +5,7 @@ import dev.irmahs.leaderboard.members.OrganizationMemberRepository;
 import dev.irmahs.leaderboard.organizations.OrganizationService;
 import dev.irmahs.leaderboard.players.Player;
 import dev.irmahs.leaderboard.players.PlayerRepository;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -52,7 +53,7 @@ public class InvitationService {
                 .flatMap(player -> organizations.findActive(player.getOrganizationId()).stream()
                         .map(organization -> new Invitation(
                                 player.getId(), player.getRiotId(), organization.getSlug(), organization.getName())))
-                .sorted((one, other) -> one.organization().compareToIgnoreCase(other.organization()))
+                .sorted(Comparator.comparing(Invitation::organization, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
 
@@ -63,16 +64,14 @@ public class InvitationService {
      * @throws ResponseStatusException 404 when no such invitation waits for them
      */
     public void accept(String googleSub, UUID playerId) {
-        AppUser user = requireUser(googleSub);
+        AppUser user = users.require(googleSub);
         Player player = require(user, playerId);
         if (!canTake(user, player)) {
             throw notFound();
         }
-        membership(user, player)
-                .orElseGet(() -> members.save(OrganizationMember.player(user.getId(), player.getOrganizationId())))
-                .linkPlayer(playerId);
-        player.expectEmail(null);
-        identity.linked(user.getId(), player);
+        OrganizationMember member = membership(user, player)
+                .orElseGet(() -> members.save(OrganizationMember.player(user.getId(), player.getOrganizationId())));
+        identity.link(member, player);
     }
 
     /**
@@ -81,12 +80,7 @@ public class InvitationService {
      * @throws ResponseStatusException 404 when no such invitation waits for them
      */
     public void decline(String googleSub, UUID playerId) {
-        require(requireUser(googleSub), playerId).expectEmail(null);
-    }
-
-    private AppUser requireUser(String googleSub) {
-        return users.findByGoogleSub(googleSub)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in again"));
+        require(users.require(googleSub), playerId).expectEmail(null);
     }
 
     private Player require(AppUser user, UUID playerId) {

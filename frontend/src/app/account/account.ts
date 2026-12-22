@@ -16,8 +16,8 @@ export const DELETE_WORD = "DELETE";
 
 /**
  * My account: who is signed in, the player profiles waiting for them to accept or decline, their
- * Riot ID and Discord (the same at every organisation), the organisations they belong to (leaving any they don't own),
- * signing out, and deleting the account once they own no organisation.
+ * Riot ID and Discord (the same at every organisation), the organisations they belong to (leaving
+ * any they don't own), signing out, and deleting the account once they own no organisation.
  */
 @Component({
   imports: [RouterLink, TranslocoDirective],

@@ -147,8 +147,7 @@ public class AccountService {
      */
     @Transactional(readOnly = true)
     public AppUser requireUser(String googleSub) {
-        return users.findByGoogleSub(googleSub)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in again"));
+        return users.require(googleSub);
     }
 
     /**

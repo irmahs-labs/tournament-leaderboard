@@ -54,8 +54,7 @@ public class IdentityService {
      */
     @Transactional
     public void change(String googleSub, IdentityInput input) {
-        AppUser user = users.findByGoogleSub(googleSub)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in again"));
+        AppUser user = users.require(googleSub);
         String riotId = name(input.riotId(), "Your Riot ID");
         if (riotId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Your Riot ID can't be empty");
@@ -78,6 +77,14 @@ public class IdentityService {
             player.setDiscordUsername(discord);
         }
         user.identify(riotId, discord);
+    }
+
+    /** Links a member to a player profile. An email expected for the profile is then used up. */
+    @Transactional
+    public void link(OrganizationMember member, Player player) {
+        member.linkPlayer(player.getId());
+        player.expectEmail(null);
+        linked(member.getUserId(), player);
     }
 
     /**

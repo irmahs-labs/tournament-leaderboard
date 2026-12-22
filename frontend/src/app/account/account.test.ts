@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Me } from "../shared/session";
 import { SessionService } from "../shared/session";
-import { ME, rendered, testProviders, text, texts } from "../testing";
+import { INVITED, ME, rendered, testProviders, text, texts } from "../testing";
 
 const MEMBER: Me = {
   ...ME,
@@ -181,18 +181,6 @@ describe("My account", () => {
       );
     });
   });
-
-  const INVITED: Me = {
-    ...ME,
-    invitations: [
-      {
-        organization: "Lyon Game Bar",
-        playerId: "wren",
-        riotId: "Wren#EUW",
-        slug: "lyon-game-bar",
-      },
-    ],
-  };
 
   it("shows no invitations when none wait", async () => {
     await open(ME);
