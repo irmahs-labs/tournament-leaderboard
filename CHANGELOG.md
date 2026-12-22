@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.4.0](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.3.0...v1.4.0) (2026-12-22)
+
+
+### Features
+
+* describe the API in OpenAPI, at /api/openapi ([#111](https://github.com/irmahs-labs/tournament-leaderboard/issues/111)) ([92ff8e0](https://github.com/irmahs-labs/tournament-leaderboard/commit/92ff8e02c39324b6c28a5d2e024fafd7cc71f339))
+* let a platform admin choose the organisation on the home page ([#117](https://github.com/irmahs-labs/tournament-leaderboard/issues/117)) ([6c43c53](https://github.com/irmahs-labs/tournament-leaderboard/commit/6c43c531c6c0e69922213dfccb6c666c6cd5d8e1))
+
+
+### Fixes
+
+* ask a player before linking the profile an admin set their email on ([#114](https://github.com/irmahs-labs/tournament-leaderboard/issues/114)) ([7d699bb](https://github.com/irmahs-labs/tournament-leaderboard/commit/7d699bbf480504d893144ea43dbb55e0be9a4982))
+* keep a removed admin out ([#113](https://github.com/irmahs-labs/tournament-leaderboard/issues/113)) ([e38ee05](https://github.com/irmahs-labs/tournament-leaderboard/commit/e38ee05f5d33631cee2ba648ec0e5d96c937a3a5))
+* limit and scope a request by its decoded address ([#115](https://github.com/irmahs-labs/tournament-leaderboard/issues/115)) ([1bd643e](https://github.com/irmahs-labs/tournament-leaderboard/commit/1bd643ef885a60f5a1bd032f24bcb18688fc54b2))
+* refuse a request over 1 MB before reading it into memory ([#116](https://github.com/irmahs-labs/tournament-leaderboard/issues/116)) ([7d003cf](https://github.com/irmahs-labs/tournament-leaderboard/commit/7d003cf1e28474ed0e446fa8563d5a4ed6ebbac6))
+* take 20 players a game at most ([#118](https://github.com/irmahs-labs/tournament-leaderboard/issues/118)) ([568d94c](https://github.com/irmahs-labs/tournament-leaderboard/commit/568d94c36ddab47c280d36b2a6ad94de32963c53))
+
 ## [1.3.0](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.2.0...v1.3.0) (2026-12-04)
 
 
