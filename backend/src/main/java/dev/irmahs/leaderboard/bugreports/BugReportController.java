@@ -67,7 +67,7 @@ public class BugReportController {
 
     /**
      * @param message what went wrong, 2,000 characters at most
-     * @param page the address it was sent from
+     * @param page the address it was sent from, on this site; anything else is left out
      */
     public record ReportInput(String message, String page) {}
 }

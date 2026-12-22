@@ -17,9 +17,12 @@ export interface BugReport {
   name: string | null;
 }
 
+/** An address on this site, as `BugReportService.PAGE`: a browser reads `/\` as `//` too. */
+const PAGE = /^\/(?!\/)[^\\\s\p{Cc}]*$/u;
+
 /**
- * The page a report is about, from the `from` query parameter: an address on this site, or
- * nothing for anything else, so a link elsewhere can't put words in the report.
+ * The page a report is about, from the `from` query parameter or a saved report: an address on
+ * this site, or nothing for anything else, so a link elsewhere can't put words in the report.
  */
 export const reportedPage = (from: string | null | undefined): string | null =>
-  from?.startsWith("/") && !from.startsWith("//") ? from.slice(0, 300) : null;
+  from && PAGE.test(from) ? from.slice(0, 300) : null;

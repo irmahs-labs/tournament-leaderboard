@@ -14,6 +14,8 @@ import dev.irmahs.leaderboard.organizations.Organization;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -88,6 +90,27 @@ class BugReportsIT {
                 .isLenientlyEqualTo("""
                         [{"message": "The results page is empty", "page": "/alsace-arena/results",
                           "browser": "Firefox/140", "email": "player@example.com", "name": "Player"}]""");
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "https://evil.example",
+                "//evil.example",
+                "/\\\\evil.example",
+                "/\\t/evil.example",
+                "javascript:alert(1)",
+                "org/alsace-arena"
+            })
+    void aPageOnAnotherSiteIsLeftOut(String page) {
+        assertThat(call(mvc, HttpMethod.POST, SEND, "{\"message\": \"Broken\", \"page\": \"" + page + "\"}", PLAYER))
+                .hasStatus(204);
+        em.flush();
+        em.clear();
+
+        assertThat(call(mvc, HttpMethod.GET, LIST, null, PLATFORM))
+                .bodyJson()
+                .isLenientlyEqualTo("[{\"message\": \"Broken\", \"page\": null}]");
     }
 
     @Test

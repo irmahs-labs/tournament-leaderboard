@@ -40,9 +40,9 @@
         <div>
           <dt>{{ t("bugReports.page") }}</dt>
           <dd>
-            @if (report.page; as page) {
+            @if (reportedPage(report.page); as page) {
             <a [href]="page">{{ page }}</a>
-            } @else { – }
+            } @else { {{ report.page ?? "–" }} }
           </dd>
         </div>
         <div>
