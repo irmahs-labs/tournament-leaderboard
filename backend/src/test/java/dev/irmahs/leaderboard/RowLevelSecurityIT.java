@@ -12,6 +12,7 @@ import dev.irmahs.leaderboard.seasons.Season;
 import dev.irmahs.leaderboard.seasons.Season.GameRange;
 import dev.irmahs.leaderboard.tenancy.OrganizationScope;
 import jakarta.persistence.EntityManager;
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,6 +20,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -224,6 +227,24 @@ class RowLevelSecurityIT {
                 .extractingPath("$.players")
                 .isEqualTo(List.of("Kestrel#EUW", "Wren#EUW"));
         assertThat(OrganizationScope.current()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/%61pi/orgs/lyon-game-bar/unfiltered", "/api/orgs/%6Cyon-game-bar/unfiltered"})
+    void anEncodedAddressIsScopedToo(String address) {
+        assertThat(mvc.get().uri(URI.create(address)))
+                .hasStatusOk()
+                .bodyJson()
+                .isStrictlyEqualTo("{\"scope\": \"" + lyon + "\", \"players\": [\"Osprey#EUW\"]}");
+    }
+
+    @Test
+    void aHeaderAVisitorSendsDoesNotLiftTheScope() {
+        assertThat(mvc.get().uri("/api/orgs/lyon-game-bar/unfiltered").header("X-Forwarded-Prefix", "/x"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.players")
+                .isEqualTo(List.of("Osprey#EUW"));
     }
 
     @Test

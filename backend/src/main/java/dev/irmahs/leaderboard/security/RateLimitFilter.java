@@ -1,5 +1,7 @@
 package dev.irmahs.leaderboard.security;
 
+import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,6 +16,8 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -30,6 +34,12 @@ class RateLimitFilter extends OncePerRequestFilter {
 
     private static final Duration MINUTE = Duration.ofMinutes(1);
     private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS");
+
+    /** Matched as Spring matches its own addresses, so an encoded one (/%61pi/…) is limited too. */
+    private static final RequestMatcher API_ADDRESSES = pathPattern("/api/**");
+
+    private static final RequestMatcher SIGN_IN_ADDRESSES =
+            new OrRequestMatcher(pathPattern("/oauth2/authorization/*"), pathPattern("/login/oauth2/code/*"));
 
     private final RateLimit signIn;
     private final RateLimit writes;
@@ -66,11 +76,10 @@ class RateLimitFilter extends OncePerRequestFilter {
     }
 
     private RateLimit limitFor(HttpServletRequest request) {
-        String path = request.getRequestURI().substring(request.getContextPath().length());
-        if (path.startsWith("/oauth2/authorization/") || path.startsWith("/login/oauth2/code/")) {
+        if (SIGN_IN_ADDRESSES.matches(request)) {
             return signIn;
         }
-        if (path.startsWith("/api/")) {
+        if (API_ADDRESSES.matches(request)) {
             return SAFE_METHODS.contains(request.getMethod()) ? reads : writes;
         }
         return null;
