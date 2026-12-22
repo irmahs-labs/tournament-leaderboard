@@ -91,6 +91,7 @@
         <button
           type="button"
           class="button-ghost small-button"
+          [disabled]="full()"
           (click)="addNewPlayer()"
         >
           {{ t("adminScores.newPlayer") }}
@@ -98,7 +99,11 @@
       </div>
     </div>
 
-    @if (notRecorded().length > 0) {
+    @if (full()) {
+    <p class="muted small note">
+      {{ t("adminScores.tooMany", { max: maxPlayers }) }}
+    </p>
+    } @if (notRecorded().length > 0) {
     <p class="muted small note">
       {{ t("adminScores.notRecorded", { stats: notRecordedNames() }) }}
     </p>

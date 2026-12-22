@@ -20,6 +20,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -363,6 +365,7 @@ class ScoresIT {
                 Arguments.of(SEASON + "/matches/1/games/6", kills.formatted(""), "Season 3 has up to 5 games a match"),
                 Arguments.of(GAME, "{\"lines\": []}", "A game needs at least one player; clear it to remove it"),
                 Arguments.of(GAME, "{}", "A game needs at least one player; clear it to remove it"),
+                Arguments.of(GAME, "{\"lines\": " + linesFor(21) + "}", "A game has at most 20 players"),
                 Arguments.of(GAME, "{\"lines\": [{\"riotId\": \"  \"}]}", "Each line needs a player"),
                 Arguments.of(GAME, "{\"lines\": [{\"stats\": {\"KILLS\": 3}}]}", "Each line needs a player"),
                 Arguments.of(
@@ -398,6 +401,19 @@ class ScoresIT {
                         .query(Long.class)
                         .single())
                 .isEqualTo(2);
+    }
+
+    private static String linesFor(int players) {
+        return IntStream.range(0, players)
+                .mapToObj(i -> "{\"riotId\": \"Player" + i + "#EUW\"}")
+                .collect(Collectors.joining(",", "[", "]"));
+    }
+
+    @Test
+    void aGameHasTwentyPlayersAtMost() {
+        assertThat(call(HttpMethod.POST, SEASON + "/bonus-check", "[{}" + ",{}".repeat(20) + "]", ADMIN))
+                .hasStatus(400);
+        assertThat(put(GAME, "{\"lines\": " + linesFor(20) + "}")).hasStatusOk();
     }
 
     @Test

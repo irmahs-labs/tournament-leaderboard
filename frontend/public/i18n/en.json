@@ -319,6 +319,7 @@
     "cleared": "The game’s scores were removed.",
     "checked": "Bonuses checked!",
     "empty": "Pick at least one player before saving.",
+    "tooMany": "A game has at most {{max}} players.",
     "twice": "Line {{row}}: this player is already on another line.",
     "invalid": "Line {{row}}: {{stat}} isn’t a valid number.",
     "refused": "The scores were refused: check every number, then save again.",

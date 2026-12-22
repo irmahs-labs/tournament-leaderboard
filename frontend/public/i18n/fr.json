@@ -319,6 +319,7 @@
     "cleared": "Les scores de la partie ont été supprimés.",
     "checked": "Bonus vérifiés !",
     "empty": "Choisissez au moins un joueur avant d’enregistrer.",
+    "tooMany": "Une partie a au plus {{max}} joueurs.",
     "twice": "Ligne {{row}} : ce joueur est déjà sur une autre ligne.",
     "invalid": "Ligne {{row}} : {{stat}} n’est pas un nombre valide.",
     "refused": "Les scores ont été refusés : vérifiez chaque nombre, puis enregistrez à nouveau.",

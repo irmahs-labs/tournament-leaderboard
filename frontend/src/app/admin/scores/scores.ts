@@ -22,8 +22,10 @@ import type { AdminPlayer } from "../api";
 import type { GameScores, PreviousRoster, Problem, Row } from "./scores-form";
 import {
   emptyRow,
+  isUsed,
   isWhole,
   linesOf,
+  MAX_PLAYERS,
   parseStat,
   problemOf,
   rowFrom,
@@ -371,10 +373,31 @@ export class ScoresAdminPage {
     this.dirty.set(true);
   }
 
+  protected readonly maxPlayers = MAX_PLAYERS;
+
+  /** Whether the game has all the players it can take; empty lines don't count. */
+  protected readonly full = computed(
+    () => this.rows().filter((row) => isUsed(row)).length >= MAX_PLAYERS
+  );
+
   /** Adds a line for a player who isn't on the list yet, and puts the cursor in it. */
   protected addNewPlayer(): void {
-    const row = emptyRow({ kind: "new", riotId: "" });
-    this.rows.update((rows) => [...rows, row]);
+    const rows = this.rows();
+
+    // A form at its longest gives them its last empty line, so no line is past the last place.
+    const free =
+      rows.length < MAX_PLAYERS
+        ? undefined
+        : rows.findLast((each) => !isUsed(each));
+
+    const row: Row = {
+      ...(free ?? emptyRow()),
+      player: { kind: "new", riotId: "" },
+    };
+
+    this.rows.set(
+      free ? rows.map((each) => (each === free ? row : each)) : [...rows, row]
+    );
     this.dirty.set(true);
     afterNextRender(
       () => {
@@ -499,6 +522,12 @@ export class ScoresAdminPage {
         return this.#transloco.translate("adminScores.empty");
       }
 
+      case "tooMany": {
+        return this.#transloco.translate("adminScores.tooMany", {
+          max: MAX_PLAYERS,
+        });
+      }
+
       case "riotId": {
         return this.#transloco.translate("adminScores.riotIdShape", {
           row: problem.row,
@@ -561,7 +590,12 @@ export class ScoresAdminPage {
     }
 
     const game = this.loaded.value();
-    const places = this.current.organization()?.playersPerMatch ?? 10;
+
+    // A match can have more places than a game has players: they take turns.
+    const places = Math.min(
+      this.current.organization()?.playersPerMatch ?? 10,
+      MAX_PLAYERS
+    );
 
     const rows = game.saved
       ? game.lines.map((line) => rowFrom(line))
