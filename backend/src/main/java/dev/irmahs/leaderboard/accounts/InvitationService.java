@@ -1,5 +1,6 @@
 package dev.irmahs.leaderboard.accounts;
 
+import dev.irmahs.leaderboard.events.InvitationAccepted;
 import dev.irmahs.leaderboard.members.OrganizationMember;
 import dev.irmahs.leaderboard.members.OrganizationMemberRepository;
 import dev.irmahs.leaderboard.organizations.OrganizationService;
@@ -9,6 +10,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,18 +30,21 @@ public class InvitationService {
     private final OrganizationMemberRepository members;
     private final OrganizationService organizations;
     private final IdentityService identity;
+    private final ApplicationEventPublisher events;
 
     InvitationService(
             AppUserRepository users,
             PlayerRepository players,
             OrganizationMemberRepository members,
             OrganizationService organizations,
-            IdentityService identity) {
+            IdentityService identity,
+            ApplicationEventPublisher events) {
         this.users = users;
         this.players = players;
         this.members = members;
         this.organizations = organizations;
         this.identity = identity;
+        this.events = events;
     }
 
     /**
@@ -59,7 +64,8 @@ public class InvitationService {
 
     /**
      * The signed-in person takes the profile: they join the organisation as a player if they aren't
-     * a member yet, and are linked to it. The email is then used up.
+     * a member yet, and are linked to it. The email is then used up, and a claim they had waiting
+     * there is cancelled.
      *
      * @throws ResponseStatusException 404 when no such invitation waits for them
      */
@@ -72,6 +78,7 @@ public class InvitationService {
         OrganizationMember member = membership(user, player)
                 .orElseGet(() -> members.save(OrganizationMember.player(user.getId(), player.getOrganizationId())));
         identity.link(member, player);
+        events.publishEvent(new InvitationAccepted(player.getOrganizationId(), user.getId()));
     }
 
     /**
@@ -84,7 +91,7 @@ public class InvitationService {
     }
 
     private Player require(AppUser user, UUID playerId) {
-        return players.findById(playerId)
+        return players.findForUpdate(playerId)
                 .filter(player -> user.getEmail().equalsIgnoreCase(player.getExpectedEmail()))
                 .filter(player ->
                         organizations.findActive(player.getOrganizationId()).isPresent())

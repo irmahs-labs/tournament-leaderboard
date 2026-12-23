@@ -125,7 +125,10 @@ public class ClaimController {
     @Refuses(
             status = 403,
             when = "Not an admin, an admin's own claim while another admin exists, or the CSRF token is missing")
-    @Refuses(status = 409, when = "It was already answered, the player is already someone's, or the member left")
+    @Refuses(
+            status = 409,
+            when =
+                    "It was already answered, the player is already someone's, or the member left or has another profile")
     public ClaimRow accept(@PathVariable String slug, @PathVariable UUID id, @AuthenticationPrincipal OidcUser admin) {
         return claims.accept(slug, admin.getSubject(), id);
     }
