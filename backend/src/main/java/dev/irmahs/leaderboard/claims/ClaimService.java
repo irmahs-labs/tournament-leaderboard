@@ -5,6 +5,7 @@ import dev.irmahs.leaderboard.accounts.AppUser;
 import dev.irmahs.leaderboard.accounts.IdentityService;
 import dev.irmahs.leaderboard.events.ClaimAnswered;
 import dev.irmahs.leaderboard.events.ClaimSent;
+import dev.irmahs.leaderboard.events.InvitationAccepted;
 import dev.irmahs.leaderboard.members.MemberRole;
 import dev.irmahs.leaderboard.members.OrganizationMember;
 import dev.irmahs.leaderboard.members.OrganizationMemberRepository;
@@ -23,6 +24,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -274,8 +276,8 @@ public class ClaimService {
      * the same player.
      *
      * @throws ResponseStatusException 403 for an admin's own claim while another admin exists, 404
-     *     for an unknown claim, 409 when it's no longer waiting, the player is already someone's or
-     *     the member left
+     *     for an unknown claim, 409 when it's no longer waiting, the player is already someone's, or
+     *     the member left or has another profile by now
      */
     public ClaimRow accept(String slug, String adminSub, UUID id) {
         Organization organization = organizations.requireActive(slug);
@@ -288,6 +290,9 @@ public class ClaimService {
         OrganizationMember member = members.findById(
                         new OrganizationMember.Key(claim.getUserId(), organization.getId()))
                 .orElseThrow(() -> conflict("This member left the organisation"));
+        if (member.getPlayerId() != null) {
+            throw conflict("This member already has a profile here");
+        }
         if (members.existsByOrganizationIdAndPlayerId(organization.getId(), claim.getPlayerId())) {
             throw conflict("This player is already someone's profile");
         }
@@ -302,6 +307,13 @@ public class ClaimService {
         claims.flush();
         events.publishEvent(new ClaimAnswered(organization.getId(), claim.getUserId(), riotIdOf(claim), true, null));
         return rows(organization, admin, List.of(claim)).getFirst();
+    }
+
+    /** Someone just took another profile, so the claim they had waiting has nothing left to ask. */
+    @EventListener
+    void invitationAccepted(InvitationAccepted event) {
+        claims.findByOrganizationIdAndUserIdAndStatus(event.organizationId(), event.userId(), ClaimStatus.PENDING)
+                .forEach(PlayerClaim::cancel);
     }
 
     /**

@@ -1,14 +1,21 @@
 package dev.irmahs.leaderboard.players;
 
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 public interface PlayerRepository extends JpaRepository<Player, UUID> {
 
     Optional<Player> findByIdAndOrganizationId(UUID id, UUID organizationId);
+
+    /** This player, their row locked until the transaction ends, so they aren't taken twice at once. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select player from Player player where player.id = :id")
+    Optional<Player> findForUpdate(UUID id);
 
     Optional<Player> findByOrganizationIdAndRiotIdIgnoreCase(UUID organizationId, String riotId);
 

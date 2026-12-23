@@ -914,7 +914,7 @@
       "DECLINED": "No claim declined."
     },
     "ownClaim": "Another admin accepts your own claim.",
-    "conflict": "This claim was already answered, or the player is already linked. The list is up to date now.",
+    "conflict": "This claim was already answered, or one of them is already linked. The list is up to date now.",
     "failed": "That didn't work. Try again in a moment.",
     "loading": "Loading the claims…",
     "linkedTo": "Linked to",

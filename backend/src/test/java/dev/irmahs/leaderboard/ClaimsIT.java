@@ -298,6 +298,42 @@ class ClaimsIT {
     }
 
     @Test
+    void acceptingAnInvitationCancelsTheirWaitingClaim() {
+        OidcLoginRequestPostProcessor newcomer = invited(wren);
+        send(HttpMethod.POST, ORG + "/membership", null, newcomer);
+        assertThat(claim(kestrel, newcomer)).hasStatusOk();
+
+        assertThat(send(HttpMethod.POST, "/api/me/invitations/" + wren, null, newcomer))
+                .hasStatus(204);
+        em.flush();
+        em.clear();
+
+        assertThat(send(HttpMethod.GET, ORG + "/admin/claims", null, ADMIN))
+                .bodyJson()
+                .isStrictlyEqualTo("[]");
+        assertThat(send(HttpMethod.GET, ORG + "/claim", null, newcomer))
+                .bodyJson()
+                .isLenientlyEqualTo("{\"linked\": {\"riotId\": \"Wren#EUW\"}, \"claim\": null}");
+    }
+
+    @Test
+    void aClaimCantMoveAMemberOffTheProfileTheyHave() throws Exception {
+        claim(kestrel, PLAYER);
+        String stale = waitingClaimId();
+        em.flush();
+        jdbc.sql("UPDATE organization_members SET player_id = :wren WHERE role = 'PLAYER'")
+                .param("wren", wren)
+                .update();
+        em.clear();
+
+        assertThat(send(HttpMethod.POST, ORG + "/admin/claims/" + stale + "/accept", null, ADMIN))
+                .hasStatus(409);
+        assertThat(send(HttpMethod.GET, ORG + "/claim", null, PLAYER))
+                .bodyJson()
+                .isLenientlyEqualTo("{\"linked\": {\"riotId\": \"Wren#EUW\"}}");
+    }
+
+    @Test
     void decliningAnInvitationChangesNothingButTheEmail() {
         OidcLoginRequestPostProcessor newcomer = invited(wren);
 

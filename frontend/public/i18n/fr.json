@@ -914,7 +914,7 @@
       "DECLINED": "Aucune demande refusée."
     },
     "ownClaim": "Un autre admin accepte votre propre demande.",
-    "conflict": "Cette demande a déjà reçu une réponse, ou le joueur est déjà lié. La liste est à jour maintenant.",
+    "conflict": "Cette demande a déjà reçu une réponse, ou le membre ou le joueur est déjà lié. La liste est à jour maintenant.",
     "failed": "Ça n'a pas marché. Réessayez dans un instant.",
     "loading": "Chargement des demandes…",
     "linkedTo": "Lié à",

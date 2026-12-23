@@ -14,6 +14,8 @@ interface PlayerClaimRepository extends JpaRepository<PlayerClaim, UUID> {
 
     List<PlayerClaim> findByOrganizationIdAndPlayerIdAndStatus(UUID organizationId, UUID playerId, ClaimStatus status);
 
+    List<PlayerClaim> findByOrganizationIdAndUserIdAndStatus(UUID organizationId, UUID userId, ClaimStatus status);
+
     /** The member's latest claim that wasn't cancelled: the one waiting, or the last answered. */
     Optional<PlayerClaim> findFirstByOrganizationIdAndUserIdAndStatusNotOrderByCreatedAtDesc(
             UUID organizationId, UUID userId, ClaimStatus status);
