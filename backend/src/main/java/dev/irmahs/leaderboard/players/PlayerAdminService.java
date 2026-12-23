@@ -1,6 +1,7 @@
 package dev.irmahs.leaderboard.players;
 
 import dev.irmahs.leaderboard.members.EmailAddress;
+import dev.irmahs.leaderboard.members.MemberRole;
 import dev.irmahs.leaderboard.members.OrganizationMemberRepository;
 import dev.irmahs.leaderboard.organizations.OrganizationService;
 import dev.irmahs.leaderboard.players.Player.NewAlias;
@@ -57,15 +58,17 @@ public class PlayerAdminService {
     }
 
     /**
-     * @throws ResponseStatusException 400 when the details are wrong, 409 when the Riot ID is taken
+     * @throws ResponseStatusException 400 when the details are wrong, 403 for the admin's own Google
+     *     email while another admin exists, 409 when the Riot ID is taken
      */
     @Transactional
-    public PlayerView add(String slug, PlayerInput input) {
+    public PlayerView add(String slug, String adminSub, PlayerInput input) {
         UUID organizationId = organizations.requireActive(slug).getId();
         Details details = check(input);
         RiotIds.require(details.riotId());
         requireFree(organizationId, details.riotId(), null);
         String expected = checkEmail(input.expectedEmail());
+        requireSomeoneElses(organizationId, adminSub, expected);
         requireEmailFree(organizationId, expected, null);
         Player player = new Player(organizationId, details.riotId(), details.discordUsername(), details.rank());
         if (details.aliases() != null) {
@@ -80,10 +83,11 @@ public class PlayerAdminService {
      * the request stay as they are.
      *
      * @throws ResponseStatusException 404 when the organisation has no such player, 400 when the
-     *     details are wrong, 409 when the Riot ID is taken
+     *     details are wrong, 403 for the admin's own Google email while another admin exists, 409
+     *     when the Riot ID is taken
      */
     @Transactional
-    public PlayerView edit(String slug, UUID playerId, PlayerInput input) {
+    public PlayerView edit(String slug, String adminSub, UUID playerId, PlayerInput input) {
         UUID organizationId = organizations.requireActive(slug).getId();
         Player player = players.findByIdAndOrganizationId(playerId, organizationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "There's no player " + playerId));
@@ -102,6 +106,10 @@ public class PlayerAdminService {
         }
         requireFree(organizationId, details.riotId(), playerId);
         String expected = checkEmail(input.expectedEmail());
+        // One another admin typed stays: the form sends it back with every other change.
+        if (!Objects.equals(expected, player.getExpectedEmail())) {
+            requireSomeoneElses(organizationId, adminSub, expected);
+        }
         requireEmailFree(organizationId, expected, playerId);
         apply(player, details);
         player.expectEmail(expected);
@@ -145,6 +153,15 @@ public class PlayerAdminService {
             throw badRequest("The Google email isn't an email address");
         }
         return email;
+    }
+
+    /** An admin's own profile is for another admin to give them, as with a claim, unless they're alone. */
+    private void requireSomeoneElses(UUID organizationId, String adminSub, String email) {
+        if (email != null
+                && members.isEmailOf(adminSub, email)
+                && members.countByOrganizationIdAndRole(organizationId, MemberRole.ADMIN) > 1) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Another admin adds your own Google email");
+        }
     }
 
     private void requireEmailFree(UUID organizationId, String email, UUID except) {

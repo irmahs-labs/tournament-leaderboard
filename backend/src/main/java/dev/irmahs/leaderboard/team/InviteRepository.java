@@ -28,6 +28,14 @@ interface InviteRepository extends JpaRepository<Invite, UUID> {
             """)
     List<Invite> findWaiting(UUID organizationId, Instant now);
 
+    /** Every invite that can still be used and was made by this account, or for its email. */
+    @Query("""
+            select invite from Invite invite
+            where (invite.invitedBy = :userId or lower(invite.email) = lower(:email))
+            and invite.revokedAt is null and invite.expiresAt > :now and invite.useCount = 0
+            """)
+    List<Invite> findWaitingByOrFor(UUID userId, String email, Instant now);
+
     Optional<Invite> findByIdAndOrganizationId(UUID id, UUID organizationId);
 
     /** Forgets every invite that expired before this moment, used, revoked or neither. */

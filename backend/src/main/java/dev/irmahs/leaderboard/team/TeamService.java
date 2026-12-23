@@ -2,6 +2,7 @@ package dev.irmahs.leaderboard.team;
 
 import dev.irmahs.leaderboard.accounts.AccountService;
 import dev.irmahs.leaderboard.accounts.AppUser;
+import dev.irmahs.leaderboard.events.AccountDeleted;
 import dev.irmahs.leaderboard.events.AdminChanged;
 import dev.irmahs.leaderboard.members.EmailAddress;
 import dev.irmahs.leaderboard.members.MemberRole;
@@ -18,6 +19,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -139,7 +141,8 @@ public class TeamService {
     }
 
     /**
-     * Makes a member an admin or a player. The invites of an admin made a player stop working.
+     * Makes a member an admin or a player. The invites an admin made a player had made, or was
+     * sent, stop working.
      *
      * @throws ResponseStatusException 400 without a role, 404 for someone who isn't a member, 409
      *     for the owner
@@ -154,7 +157,7 @@ public class TeamService {
         }
         member.changeRole(role);
         if (role == MemberRole.PLAYER) {
-            revokeInvitesFrom(member);
+            revokeInvitesOf(member);
         }
         events.publishEvent(new AdminChanged(
                 member.getOrganizationId(),
@@ -164,7 +167,7 @@ public class TeamService {
 
     /**
      * Removes a member. Their account stays, and so does their player, scores included; the invites
-     * they made stop working.
+     * they made, or were sent, stop working.
      *
      * @throws ResponseStatusException 404 for someone who isn't a member, 409 for the owner
      */
@@ -174,7 +177,7 @@ public class TeamService {
             throw ownerConflict();
         }
         members.delete(member);
-        revokeInvitesFrom(member);
+        revokeInvitesOf(member);
         events.publishEvent(
                 new AdminChanged(member.getOrganizationId(), "MEMBER_REMOVED", Map.of("member", nameOf(userId))));
     }
@@ -227,12 +230,23 @@ public class TeamService {
                 new AdminChanged(organization.getId(), "OWNERSHIP_TRANSFERRED", Map.of("member", nameOf(newOwnerId))));
     }
 
-    /** Someone who is no longer an admin can't let anyone else in, or themselves with another account. */
-    private void revokeInvitesFrom(OrganizationMember member) {
+    /**
+     * Someone who is no longer an admin can't let anyone else in, or themselves with another account,
+     * nor come back with another invite they were sent.
+     */
+    private void revokeInvitesOf(OrganizationMember member) {
+        AppUser user = accounts.usersById(List.of(member.getUserId())).get(member.getUserId());
         Instant now = Instant.now();
-        invites.findWaiting(member.getOrganizationId(), now).stream()
-                .filter(invite -> member.getUserId().equals(invite.getInvitedBy()))
+        invites.findWaitingByOrFor(user.getId(), user.getEmail(), now).stream()
+                .filter(invite -> member.getOrganizationId().equals(invite.getOrganizationId()))
                 .forEach(invite -> invite.revoke(now));
+    }
+
+    /** The same everywhere for someone who deletes their account. */
+    @EventListener
+    void accountDeleted(AccountDeleted event) {
+        Instant now = Instant.now();
+        invites.findWaitingByOrFor(event.userId(), event.email(), now).forEach(invite -> invite.revoke(now));
     }
 
     /** A member's name for a notice: their Google name, or their email. */

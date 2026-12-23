@@ -462,7 +462,10 @@ describe("the Players page", () => {
     expect(page.querySelector("tr.editing")).toBeNull();
   });
 
-  it("says when the Riot ID is taken", async () => {
+  it.each([
+    [409, "Another player already has this Riot ID."],
+    [403, "Another admin adds your own Google email."],
+  ])("says why a player is refused: %i", async (status, message) => {
     const form = page.querySelector<HTMLFormElement>("form.add");
     const riotId = form?.querySelector<HTMLInputElement>("[name=riotId]");
 
@@ -473,12 +476,10 @@ describe("the Players page", () => {
     form?.requestSubmit();
     http
       .expectOne((each) => each.method === "POST")
-      .flush(null, { status: 409, statusText: "Conflict" });
+      .flush(null, { status, statusText: "Refused" });
     await vi.waitFor(() => {
       harness.detectChanges();
-      expect(text(page.querySelector("[role=status]"))).toBe(
-        "Another player already has this Riot ID."
-      );
+      expect(text(page.querySelector("[role=status]"))).toBe(message);
     });
   });
 });

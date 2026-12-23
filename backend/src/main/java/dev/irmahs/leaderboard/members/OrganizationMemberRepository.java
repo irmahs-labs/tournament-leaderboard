@@ -22,6 +22,10 @@ public interface OrganizationMemberRepository extends JpaRepository<Organization
 
     long countByOrganizationIdAndRole(UUID organizationId, MemberRole role);
 
+    /** Whether this is the Google email of the account signed in with this Google id. */
+    @Query("select count(u) > 0 from AppUser u where u.googleSub = :googleSub and lower(u.email) = lower(:email)")
+    boolean isEmailOf(String googleSub, String email);
+
     boolean existsByOrganizationIdAndPlayerId(UUID organizationId, UUID playerId);
 
     /** The members already linked to a player. */

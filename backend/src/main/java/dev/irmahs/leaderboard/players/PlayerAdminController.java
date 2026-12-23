@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,9 +46,11 @@ public class PlayerAdminController {
     /** Adds a player. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @Refuses(status = 403, when = "The Google email is the admin's own, while another admin exists")
     @Refuses(status = 409, when = "The Riot ID is taken, or another player already waits for the Google email")
-    public PlayerView add(@PathVariable String slug, @RequestBody PlayerInput input) {
-        return players.add(slug, input);
+    public PlayerView add(
+            @PathVariable String slug, @AuthenticationPrincipal OidcUser user, @RequestBody PlayerInput input) {
+        return players.add(slug, user.getSubject(), input);
     }
 
     /**
@@ -55,11 +59,16 @@ public class PlayerAdminController {
      * @param id the player's id
      */
     @PutMapping("/{id}")
+    @Refuses(status = 403, when = "The Google email is the admin's own, while another admin exists")
     @Refuses(
             status = 409,
             when =
                     "The Riot ID is taken, another player already waits for the Google email, or the player is linked to an account, which keeps its own Riot ID and Discord")
-    public PlayerView edit(@PathVariable String slug, @PathVariable UUID id, @RequestBody PlayerInput input) {
-        return players.edit(slug, id, input);
+    public PlayerView edit(
+            @PathVariable String slug,
+            @AuthenticationPrincipal OidcUser user,
+            @PathVariable UUID id,
+            @RequestBody PlayerInput input) {
+        return players.edit(slug, user.getSubject(), id, input);
     }
 }
