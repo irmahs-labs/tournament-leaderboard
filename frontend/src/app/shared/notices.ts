@@ -30,7 +30,6 @@ export interface NoticeDetails {
   change?: string;
   by?: string | null;
   member?: string;
-  email?: string;
   riotId?: string;
   accepted?: boolean;
   reason?: string | null;

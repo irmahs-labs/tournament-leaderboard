@@ -120,7 +120,8 @@ public class TeamService {
         Instant expiresAt = Instant.now().plus(Duration.ofMinutes(input.expiresInMinutes()));
         Invite invite = invites.save(new Invite(
                 organization.getId(), email, InviteCodes.hash(InviteCodes.normalize(code)), inviter, expiresAt));
-        events.publishEvent(new AdminChanged(organization.getId(), "ADMIN_INVITED", Map.of("email", email)));
+        // Without the email, which is only kept as long as the invite.
+        events.publishEvent(new AdminChanged(organization.getId(), "ADMIN_INVITED", Map.of()));
         return new NewInvite(invite.getId(), code, email, expiresAt);
     }
 

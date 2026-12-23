@@ -50,6 +50,8 @@ springdoc:
     path: /api/openapi
   paths-to-match: /api/**
   default-produces-media-type: application/json
+  # One description, whatever language is asked for: each one kept would be built apart, slowly.
+  allowed-locales: en
 
 leaderboard:
   # Signed out this long after the last request. The cookie lasts as long (SessionConfig), so

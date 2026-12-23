@@ -192,7 +192,7 @@ const EN: Record<LegalPageId, LegalDocument> = {
             ],
             [
               "Players of a tournament",
-              "The Google email address of a player, if an admin adds it to invite them. Only the organisation's admins see it, and they don't learn whether an account uses it until the player accepts.",
+              "The Google email address of a player, if an admin adds it to invite them. Only the organisation's admins see it, and they don't learn whether an account uses it until the player accepts or declines.",
               "Inviting the player, once they sign in with that address, to link the profile to their account. Legitimate interest of the organisers (article 6(1)(f)).",
               "Until the player accepts or declines, the admins remove it, or you object.",
             ],
@@ -502,7 +502,7 @@ const FR: Record<LegalPageId, LegalDocument> = {
             ],
             [
               "Joueurs d'un tournoi",
-              "L'adresse e-mail Google d'un joueur, si un administrateur l'ajoute pour l'inviter. Seuls les administrateurs de l'organisation la voient, et ils ne savent pas si un compte l'utilise tant que le joueur n'a pas accepté.",
+              "L'adresse e-mail Google d'un joueur, si un administrateur l'ajoute pour l'inviter. Seuls les administrateurs de l'organisation la voient, et ils ne savent pas si un compte l'utilise tant que le joueur n'a pas accepté ou refusé.",
               "Inviter le joueur, une fois connecté avec cette adresse, à lier le profil à son compte. Intérêt légitime des organisateurs (article 6(1)(f)).",
               "Jusqu'à ce que le joueur accepte ou refuse, que les administrateurs la retirent, ou que vous vous y opposiez.",
             ],
@@ -665,4 +665,4 @@ export const LEGAL: Record<Language, Record<LegalPageId, LegalDocument>> = {
 };
 
 /** When the legal pages last changed, as YYYY-MM-DD. */
-export const UPDATED = "2026-12-22";
+export const UPDATED = "2026-12-23";

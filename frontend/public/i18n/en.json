@@ -1061,7 +1061,7 @@
       "SEASON_EDITED": "{{by}} edited {{season}}.",
       "RULES_CHANGED": "{{by}} changed how points are counted in {{season}}.",
       "BRANDING_CHANGED": "{{by}} changed the organisation's branding.",
-      "ADMIN_INVITED": "{{by}} invited {{member}} to be an admin.",
+      "ADMIN_INVITED": "{{by}} invited someone to be an admin.",
       "MADE_ADMIN": "{{by}} made {{member}} an admin.",
       "MADE_PLAYER": "{{by}} made {{member}} a player.",
       "MEMBER_REMOVED": "{{by}} removed {{member}} from the organisation.",

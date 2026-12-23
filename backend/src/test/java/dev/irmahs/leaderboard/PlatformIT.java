@@ -9,6 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.irmahs.leaderboard.accounts.AccountService;
 import dev.irmahs.leaderboard.accounts.GoogleProfile;
 import dev.irmahs.leaderboard.organizations.Organization;
+import dev.irmahs.leaderboard.organizations.OrganizationService;
 import dev.irmahs.leaderboard.players.Player;
 import dev.irmahs.leaderboard.seasons.Season;
 import dev.irmahs.leaderboard.seasons.Season.GameRange;
@@ -53,6 +54,9 @@ class PlatformIT {
 
     @Autowired
     JdbcClient jdbc;
+
+    @Autowired
+    OrganizationService organizations;
 
     @Autowired
     AccountService accounts;
@@ -157,6 +161,24 @@ class PlatformIT {
         assertThat(call(mvc, HttpMethod.GET, "/api/me", null, ADMIN))
                 .bodyJson()
                 .isLenientlyEqualTo("{\"memberships\": [{\"slug\": \"alsace-arena\"}], \"suspended\": []}");
+    }
+
+    @Test
+    void aGameSavedMeanwhileUndoesNeitherASuspensionNorTheHomePagesChoice() {
+        // Loaded by the request saving the game, before the platform admin's changes.
+        UUID alsace = organizations.requireActive("alsace-arena").getId();
+        jdbc.sql("UPDATE organizations SET status = 'SUSPENDED', is_featured = false WHERE id = :id")
+                .param("id", alsace)
+                .update();
+
+        organizations.recordActivity(alsace);
+        em.flush();
+
+        assertThat(jdbc.sql("SELECT status || ' ' || is_featured FROM organizations WHERE id = :id")
+                        .param("id", alsace)
+                        .query(String.class)
+                        .single())
+                .isEqualTo("SUSPENDED false");
     }
 
     @Test

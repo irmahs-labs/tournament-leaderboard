@@ -7,14 +7,18 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
@@ -64,6 +68,31 @@ class OpenApiIT {
                 .hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON);
         assertThat(mvc.get().uri("/api/openapi.yaml")).hasStatusOk().bodyText().startsWith("openapi: 3.1");
         assertThat(api.at("/servers/0/url").asString()).isEqualTo("/");
+    }
+
+    /** Counts how often the description is built, which is slow. */
+    @TestConfiguration
+    static class Builds {
+
+        static final AtomicInteger COUNT = new AtomicInteger();
+
+        @Bean
+        OpenApiCustomizer countBuilds() {
+            return description -> COUNT.incrementAndGet();
+        }
+    }
+
+    @Test
+    void isBuiltOnceWhateverLanguageIsAskedFor() {
+        int before = Builds.COUNT.get();
+
+        for (String language : List.of("fr", "de-CH", "ja, en;q=0.5", "zz-ZZ", "en-GB")) {
+            assertThat(mvc.get().uri("/api/openapi").header("Accept-Language", language))
+                    .hasStatusOk();
+        }
+
+        assertThat(before).as("built for the first request").isPositive();
+        assertThat(Builds.COUNT.get()).isEqualTo(before);
     }
 
     @Test

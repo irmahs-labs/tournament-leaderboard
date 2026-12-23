@@ -152,6 +152,22 @@ class NoticesIT {
     }
 
     @Test
+    void aNoticeOfAnInviteLeavesTheInvitedEmailOut() throws Exception {
+        assertThat(send(
+                        HttpMethod.POST,
+                        ORG + "/admin/invites",
+                        "{\"email\": \"guest@example.com\", \"expiresInMinutes\": 60}",
+                        ADMIN))
+                .hasStatus2xxSuccessful();
+
+        assertThat(kinds(NOBODY)).containsExactly("ADMIN_CHANGE");
+        assertThat(jdbc.sql("SELECT count(*) FROM notifications WHERE payload::text LIKE '%guest@example.com%'")
+                        .query(Long.class)
+                        .single())
+                .isZero();
+    }
+
+    @Test
     void aClaimReachesTheAdminsAndItsAnswerTheClaimant() throws Exception {
         jdbc.sql("UPDATE organization_members SET player_id = NULL WHERE role = 'PLAYER'")
                 .update();

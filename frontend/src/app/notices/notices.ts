@@ -97,7 +97,7 @@ export class NoticesPanel implements OnInit {
       by: details.by ?? this.#transloco.translate("notices.someone"),
       game: String(details.game ?? ""),
       match: String(details.match ?? ""),
-      member: details.member ?? details.email ?? "",
+      member: details.member ?? "",
       reason: details.reason ?? "",
       riotId: details.riotId ?? "",
       season: details.season ?? "",

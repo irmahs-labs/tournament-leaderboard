@@ -11,10 +11,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /** A venue that runs its own tournament: its seasons, players and matches all belong to it. */
+// Only the columns changed are saved: two requests at once, such as a game saved while a platform
+// admin suspends the organisation, would otherwise undo each other.
+@DynamicUpdate
 @Entity
 @Table(name = "organizations")
 public class Organization {

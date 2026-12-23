@@ -87,6 +87,8 @@ class RequestSizeIT {
     @ParameterizedTest
     @CsvSource({
         "/api/orgs/nowhere/admin/logo, image/png, 413",
+        // Read by Spring's filter for forms, before any controller.
+        "/api/me/identity, application/x-www-form-urlencoded, 413",
         // Stopped at the limit too, which the JSON reader reports as a body it couldn't read.
         "/api/me/identity, application/json, 400"
     })
