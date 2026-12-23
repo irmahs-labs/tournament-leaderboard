@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.2](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.4.1...v1.4.2) (2026-12-23)
+
+
+### Fixes
+
+* five small gaps found by the review ([#141](https://github.com/irmahs-labs/tournament-leaderboard/issues/141)) ([85550b9](https://github.com/irmahs-labs/tournament-leaderboard/commit/85550b99292ef3809d54528c9e96f8a30984e2a5))
+* keep a member's profile when an old claim is accepted ([#140](https://github.com/irmahs-labs/tournament-leaderboard/issues/140)) ([51660d4](https://github.com/irmahs-labs/tournament-leaderboard/commit/51660d4d47173fa768c5c73b3d11ff7295a27883))
+* keep a removed admin from coming back ([#139](https://github.com/irmahs-labs/tournament-leaderboard/issues/139)) ([b196f54](https://github.com/irmahs-labs/tournament-leaderboard/commit/b196f541e1859da932395163f02e3b83db383c84))
+
 ## [1.4.1](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.4.0...v1.4.1) (2026-12-23)
 
 
