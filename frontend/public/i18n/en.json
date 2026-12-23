@@ -271,6 +271,7 @@
     "save": "Save",
     "added": "{{name}} was added.",
     "saved": "{{name}} was saved.",
+    "ownEmail": "Another admin adds your own Google email.",
     "taken": "Another player already has this Riot ID.",
     "invalid": "Check the details: a player needs a Riot ID, and names have at most 100 characters.",
     "failed": "That didn't work. Try again in a moment.",

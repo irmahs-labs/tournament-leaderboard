@@ -2,6 +2,7 @@ package dev.irmahs.leaderboard.accounts;
 
 import dev.irmahs.leaderboard.accounts.AccessProperties.InitialMember;
 import dev.irmahs.leaderboard.accounts.InvitationService.Invitation;
+import dev.irmahs.leaderboard.events.AccountDeleted;
 import dev.irmahs.leaderboard.members.MemberRole;
 import dev.irmahs.leaderboard.members.Membership;
 import dev.irmahs.leaderboard.members.OrganizationMember;
@@ -16,6 +17,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +35,7 @@ public class AccountService {
     private final AccessProperties access;
     private final InvitationService invitations;
     private final IdentityService identity;
+    private final ApplicationEventPublisher events;
 
     AccountService(
             AppUserRepository users,
@@ -40,9 +43,11 @@ public class AccountService {
             OrganizationService organizations,
             AccessProperties access,
             InvitationService invitations,
-            IdentityService identity) {
+            IdentityService identity,
+            ApplicationEventPublisher events) {
         this.invitations = invitations;
         this.identity = identity;
+        this.events = events;
         this.users = users;
         this.members = members;
         this.organizations = organizations;
@@ -145,7 +150,7 @@ public class AccountService {
     /**
      * Deletes the signed-in person's account and, with it, their memberships and the Discord username
      * on their player profiles. The profiles' Riot IDs and results stay with their organisations;
-     * organisations and invites they created keep going.
+     * organisations they created keep going, and the invites they made, or were sent, stop working.
      *
      * @throws ResponseStatusException 409 while they own an organisation: they hand it on first
      */
@@ -157,6 +162,7 @@ public class AccountService {
                         HttpStatus.CONFLICT, "Hand ownership of your organisations on before deleting your account");
             }
             identity.forgetDiscord(user.getId());
+            events.publishEvent(new AccountDeleted(user.getId(), user.getEmail()));
             users.delete(user);
             users.flush();
         });

@@ -10,6 +10,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 import dev.irmahs.leaderboard.accounts.AccountService;
+import dev.irmahs.leaderboard.members.OrganizationMember;
 import dev.irmahs.leaderboard.organizations.Organization;
 import dev.irmahs.leaderboard.players.AliasKind;
 import dev.irmahs.leaderboard.players.Player;
@@ -250,6 +251,26 @@ class PlayersAdminIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"riotId\": \"Hawk#EUW\", \"expectedEmail\": \"not an email\"}"))
                 .hasStatus(400);
+    }
+
+    @Test
+    void anAdminsOwnGoogleEmailIsForAnotherAdminToType() {
+        String own = "{\"riotId\": \"%s\", \"expectedEmail\": \"Admin@Example.com\"}";
+        assertThat(post(own.formatted("Swift#EUW"))).as("the only admin").hasStatus(201);
+        assertThat(put(idOf("Swift#EUW"), "{\"riotId\": \"Swift#EUW\"}")).hasStatusOk();
+        em.persist(OrganizationMember.admin(
+                accounts.user("google-nobody").orElseThrow().getId(), alsace));
+        em.flush();
+
+        assertThat(post(own.formatted("Hawk#EUW"))).hasStatus(403);
+        assertThat(put(kestrel, own.formatted("Kestrel#EUW"))).hasStatus(403);
+
+        assertThat(call(mvc, HttpMethod.PUT, PLAYERS + "/" + kestrel, own.formatted("Kestrel#EUW"), NOBODY))
+                .as("the other admin")
+                .hasStatusOk();
+        assertThat(put(kestrel, own.formatted("Kestrel#EUW")))
+                .as("sent back unchanged")
+                .hasStatusOk();
     }
 
     @Test

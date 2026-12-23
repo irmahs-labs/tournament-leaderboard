@@ -308,6 +308,45 @@ class TeamIT {
                 .hasStatusOk();
     }
 
+    @ParameterizedTest
+    @CsvSource({"DELETE, ''", "PUT, /role"})
+    void anAdminRemovedOrMadeAPlayerCantComeBackWithAnotherInvite(String method, String action) {
+        String used = invite("guest@example.com");
+        String spare = invite("GUEST@example.com", OWNER);
+        assertThat(join(HttpMethod.POST, "/api/invites/" + used + "/accept", GUEST))
+                .hasStatusOk();
+        em.flush();
+        UUID guest = accounts.user("google-guest").orElseThrow().getId();
+
+        assertThat(send(
+                        HttpMethod.valueOf(method),
+                        ADMIN_API + "/members/" + guest + action,
+                        "{\"role\": \"PLAYER\"}",
+                        OWNER))
+                .hasStatus(204);
+        em.flush();
+
+        assertThat(join(HttpMethod.POST, "/api/invites/" + spare + "/accept", GUEST))
+                .hasStatus(410);
+        assertThat(send(HttpMethod.GET, ADMIN_API + "/members", null, GUEST)).hasStatus(403);
+    }
+
+    @Test
+    void theInvitesOfADeletedAccountStopWorking() {
+        String fromAdmin = invite("guest@example.com");
+        String fromOwner = invite("nobody@example.com", OWNER);
+
+        assertThat(send(HttpMethod.DELETE, "/api/me", null, ADMIN)).hasStatus(204);
+        em.flush();
+        em.clear();
+
+        assertThat(join(HttpMethod.POST, "/api/invites/" + fromAdmin + "/accept", GUEST))
+                .hasStatus(410);
+        assertThat(join(HttpMethod.POST, "/api/invites/" + fromOwner + "/accept", NOBODY))
+                .as("another admin's invite")
+                .hasStatusOk();
+    }
+
     @Test
     void anAdminFromTheConfigurationStaysRemoved() {
         assertThat(send(HttpMethod.DELETE, ADMIN_API + "/members/" + admin, null, OWNER))

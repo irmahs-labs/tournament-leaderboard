@@ -115,6 +115,7 @@ export class PlayersAdminPage {
     this.#transloco.translate(
       {
         400: "adminPlayers.invalid",
+        403: "adminPlayers.ownEmail",
         409: "adminPlayers.taken",
       }[status] ?? "adminPlayers.failed"
     )
