@@ -25,20 +25,39 @@ import org.springframework.web.util.ContentCachingRequestWrapper;
 class RequestSizeFilter extends OncePerRequestFilter {
 
     private static final int MAX_BYTES = 1024 * 1024;
+    private static final String LIMIT = "At most 1 MB a request";
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         if (request.getContentLengthLong() > MAX_BYTES) {
-            response.setStatus(HttpStatus.CONTENT_TOO_LARGE.value());
-            response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-            response.getWriter()
-                    .write("{\"status\":413,\"title\":\"Content Too Large\",\"detail\":\"At most 1 MB a request\"}");
+            refuse(response);
             return;
         }
         // A chunked body doesn't say its size: it's counted as it's read.
-        boolean chunked = request.getHeader(HttpHeaders.TRANSFER_ENCODING) != null;
-        chain.doFilter(chunked ? new CountedRequest(request) : request, response);
+        if (request.getHeader(HttpHeaders.TRANSFER_ENCODING) == null) {
+            chain.doFilter(request, response);
+            return;
+        }
+        try {
+            chain.doFilter(new CountedRequest(request), response);
+        } catch (ContentTooLargeException tooLarge) {
+            // Read by another filter, such as Spring's for forms, before the app's error handling.
+            refuse(response);
+        }
+    }
+
+    private static void refuse(HttpServletResponse response) throws IOException {
+        response.setStatus(HttpStatus.CONTENT_TOO_LARGE.value());
+        response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+        response.getWriter().write("{\"status\":413,\"title\":\"Content Too Large\",\"detail\":\"" + LIMIT + "\"}");
+    }
+
+    private static final class ContentTooLargeException extends ResponseStatusException {
+
+        ContentTooLargeException() {
+            super(HttpStatus.CONTENT_TOO_LARGE, LIMIT);
+        }
     }
 
     /** Counts what is read of the body, through the copy Spring's wrapper keeps of it: 1 MB at most. */
@@ -50,7 +69,7 @@ class RequestSizeFilter extends OncePerRequestFilter {
 
         @Override
         protected void handleContentOverflow(int limit) {
-            throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "At most 1 MB a request");
+            throw new ContentTooLargeException();
         }
     }
 }
