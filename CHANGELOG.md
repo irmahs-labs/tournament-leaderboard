@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.1](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.4.0...v1.4.1) (2026-12-23)
+
+
+### Fixes
+
+* answer 400, not 500, to values no form sends ([#124](https://github.com/irmahs-labs/tournament-leaderboard/issues/124)) ([7565416](https://github.com/irmahs-labs/tournament-leaderboard/commit/75654166ddb3955c464943903b541c616e85a6d1))
+* clear what a deleted account and old invites leave behind ([#128](https://github.com/irmahs-labs/tournament-leaderboard/issues/128)) ([ef589bb](https://github.com/irmahs-labs/tournament-leaderboard/commit/ef589bb4567345148e36ddaa5ea68c18977b6c39))
+* forget an unfinished sign-in after 15 minutes and cap the online count per address ([#127](https://github.com/irmahs-labs/tournament-leaderboard/issues/127)) ([8dc32eb](https://github.com/irmahs-labs/tournament-leaderboard/commit/8dc32eb965f6d9d1d4db1a1e679f5013fb06e787))
+* keep only pages on this site in a bug report ([#129](https://github.com/irmahs-labs/tournament-leaderboard/issues/129)) ([498dc5c](https://github.com/irmahs-labs/tournament-leaderboard/commit/498dc5ced00b90d2d3dfa5158cdb040a2c43a4f9))
+* let pages run and load only the site's own files ([#125](https://github.com/irmahs-labs/tournament-leaderboard/issues/125)) ([999028f](https://github.com/irmahs-labs/tournament-leaderboard/commit/999028faa02e2da3cc5b987db0fb1298dd5578db))
+* update Tomcat, Angular and Vite, and keep updates coming ([#126](https://github.com/irmahs-labs/tournament-leaderboard/issues/126)) ([5df68aa](https://github.com/irmahs-labs/tournament-leaderboard/commit/5df68aa7aa56af37732f07ec60917aba15be35d0))
+
 ## [1.4.0](https://github.com/irmahs-labs/tournament-leaderboard/compare/v1.3.0...v1.4.0) (2026-12-22)
 
 
